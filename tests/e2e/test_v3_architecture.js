@@ -219,11 +219,11 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.1.4 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.1.5 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.1.4');
+  assert.strictEqual(manifest.version, '4.1.5');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
   assert.strictEqual(manifest.testedAppVersion, '2.36.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
@@ -735,6 +735,62 @@ registerTest(1, 'F25', 'mainWorldQuotaLogic separates composer hover-only single
   assert.ok(!popover.textContent.includes('Argon') && popover.textContent.includes('Gemini') && popover.textContent.includes('기타 모델'), 'Top-right popover must display Gemini and localized Other without separate Argon group');
   const popEm = popover.querySelector('em');
   assert.ok(popEm && popEm.style['white-space'] === 'nowrap' && String(popEm.style['flex-shrink']) === '0', 'Popover active pill must enforce nowrap & flex-shrink:0');
+});
+
+registerTest(2, 'F25', 'mainWorldQuotaLogic sniffs CSRF token, handles direct & wrapped quota payloads, and updates widget + open popover on refresh', async () => {
+  const { sandbox, document, localStorage, modelTrigger } = createRendererHarness('ko');
+  delete sandbox.window.__APP_CONFIG__;
+  let fetchCalls = 0;
+  let currentPct = 0.77;
+  sandbox.window.fetch = sandbox.fetch = async (url, opts) => {
+    if (String(url).includes('RetrieveUserQuotaSummary')) {
+      fetchCalls++;
+      assert.strictEqual(opts && opts.headers && opts.headers['x-codeium-csrf-token'], 'sniffed-token-xyz', 'Must reuse sniffed CSRF token when __APP_CONFIG__ is absent');
+      return {
+        ok: true,
+        clone() { return this; },
+        json: async () => ({
+          groups: [
+            { displayName: 'Gemini', buckets: [{ window: '5h', remainingFraction: currentPct }, { window: 'weekly', remainingFraction: 0.65 }] },
+            { displayName: 'Other', buckets: [{ window: '5h', remainingFraction: 0.50 }, { window: 'weekly', remainingFraction: 0.40 }] }
+          ]
+        })
+      };
+    }
+    return { ok: true, clone() { return this; }, json: async () => ({}) };
+  };
+
+  const scriptEl = document.getElementById('antigravity-quota-main-script');
+  assert.ok(scriptEl && scriptEl.textContent, 'Main-world quota script tag must be injected');
+  vm.runInContext(scriptEl.textContent, sandbox, { filename: 'mainWorldQuotaLogicSniff.js' });
+
+  // Simulate host app calling another LanguageServerService endpoint with x-codeium-csrf-token
+  await sandbox.window.fetch('/exa.language_server_pb.LanguageServerService/GetModelStatuses', {
+    method: 'POST',
+    headers: { 'x-codeium-csrf-token': 'sniffed-token-xyz' }
+  });
+  await new Promise(r => setTimeout(r, 20));
+
+  // Trigger manual refresh via widget refresh button while popover is open
+  const widget = document.getElementById('antigravity-quota-widget');
+  assert.ok(widget && widget.textContent.includes('77%'), `Quota widget must render initial 77%, got: ${widget && widget.textContent}`);
+  widget.click();
+  assert.ok(document.getElementById('antigravity-quota-popover'), 'Popover must open');
+
+  currentPct = 0.42;
+  const refBtn = document.getElementById('antigravity-quota-refresh-btn');
+  assert.ok(refBtn, 'Widget refresh button must exist');
+  refBtn.click({ stopPropagation() {} });
+  await new Promise(r => setTimeout(r, 30));
+
+  assert.ok(fetchCalls >= 1, 'Manual refresh must call RetrieveUserQuotaSummary');
+  assert.ok(widget.textContent.includes('42%'), `Widget must update to 42%, got: ${widget.textContent}`);
+  const openPop = document.getElementById('antigravity-quota-popover');
+  assert.ok(openPop && openPop.textContent.includes('42%'), 'Open popover must also update to 42%');
+  const inlineBadge = modelTrigger.querySelector('.antigravity-inline-model-quota');
+  assert.ok(inlineBadge && inlineBadge.textContent.includes('42%'), 'Composer inline badge must also update to 42%');
+  const cached = JSON.parse(localStorage.getItem('antigravity_quota_cache_v1') || '{}');
+  assert.ok(Array.isArray(cached.groups), 'Updated quota must persist to localStorage cache');
 });
 
 registerTest(1, 'F25', 'build_exe_installer.ps1 uses safe build hygiene, #0B0B0E/#CAD3F5/#A0A3F6 palette & emits verified artifacts', () => {

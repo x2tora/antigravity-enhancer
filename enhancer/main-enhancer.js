@@ -542,7 +542,7 @@ function loadBootstrapPayload(forceRefresh = false, langId = null) {
 
       cachedBootstrapPayload = {
         disabled: false,
-        version: manifest.version || '4.1.4',
+        version: manifest.version || '4.1.5',
         repo: ENHANCER_REPO,
         code: rendererCode,
         gsapCode,

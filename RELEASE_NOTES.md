@@ -1,102 +1,102 @@
-# Antigravity Enhancer v4.1.4
+# Antigravity Enhancer v4.1.5
 
 ## Changes
-- **Antigravity 2.36.0 Support**: Updated compatibility and verified full patch support for Antigravity 2.36.0.
+- **Real-Time Quota Widget Refresh Fix**: Fixed an issue where the top-bar quota widget, open popover, and composer badge could stop updating after usage changes or manual refresh.
 
 <details>
 <summary>한국어</summary>
 
-- **Antigravity 2.36.0 호환성 업데이트**: 최신 Antigravity 2.36.0 버전에 맞춰 호환성과 패치 동작을 검증하고 업데이트했습니다.
+- **사용량 위젯 실시간 갱신 수정**: 사용량 변동 후나 새로고침 시 상단 사용량 위젯, 팝오버, 모델 배지가 갱신되지 않던 문제를 수정했습니다.
 
 </details>
 
 <details>
 <summary>日本語</summary>
 
-- **Antigravity 2.36.0 対応**: 最新の Antigravity 2.36.0 向けに互換性を検証・更新しました。
+- **クォータウィジェットのリアルタイム更新を修正**: 使用量変化後や手動更新時に上部ウィジェット・ポップオーバー・モデルバッジが更新されない問題を修正しました。
 
 </details>
 
 <details>
 <summary>简体中文</summary>
 
-- **支持 Antigravity 2.36.0**：已验证并更新对最新 Antigravity 2.36.0 版本的完整兼容支持。
+- **修复配额组件实时刷新**：修复了使用量变化或手动刷新后顶部配额组件、弹窗及模型徽章未能更新的问题。
 
 </details>
 
 <details>
 <summary>繁體中文</summary>
 
-- **支援 Antigravity 2.36.0**：已驗證並更新對最新 Antigravity 2.36.0 版本的完整相容支援。
+- **修復配額元件即時重新整理**：修復了使用量變化或手動重新整理後，頂部配額元件、彈窗與模型徽章未能更新的問題。
 
 </details>
 
 <details>
 <summary>Español</summary>
 
-- **Compatibilidad con Antigravity 2.36.0**: Se actualizó y verificó la compatibilidad completa para Antigravity 2.36.0.
+- **Corrección de actualización del widget de cuota**: Se corrigió un problema por el cual el widget superior, el panel emergente y la insignia del modelo dejaban de actualizarse.
 
 </details>
 
 <details>
 <summary>Français</summary>
 
-- **Compatibilité Antigravity 2.36.0** : Compatibilité vérifiée et mise à jour pour Antigravity 2.36.0.
+- **Correction de l’actualisation du widget de quota** : Résolution d’un problème empêchant la mise à jour du widget supérieur, du panneau et du badge de modèle.
 
 </details>
 
 <details>
 <summary>Deutsch</summary>
 
-- **Antigravity 2.36.0-Unterstützung**: Kompatibilität für Antigravity 2.36.0 geprüft und aktualisiert.
+- **Echtzeit-Aktualisierung des Kontingent-Widgets behoben**: Ein Problem wurde behoben, bei dem Widget, Popover und Modell-Badge nach Nutzung oder Aktualisierung nicht erneuert wurden.
 
 </details>
 
 <details>
 <summary>Русский</summary>
 
-- **Поддержка Antigravity 2.36.0**: Проверена и обновлена полная совместимость с Antigravity 2.36.0.
+- **Исправлено обновление виджета квоты**: Устранена проблема, из-за которой верхний виджет, всплывающее окно и значок модели не обновлялись в реальном времени.
 
 </details>
 
 <details>
 <summary>Português (Brasil)</summary>
 
-- **Suporte ao Antigravity 2.36.0**: Compatibilidade verificada e atualizada para o Antigravity 2.36.0.
+- **Correção na atualização do widget de cota**: Corrigido o problema em que o widget superior, o popover e o selo do modelo não atualizavam em tempo real.
 
 </details>
 
 <details>
 <summary>Tiếng Việt</summary>
 
-- **Hỗ trợ Antigravity 2.36.0**: Đã kiểm tra và cập nhật tương thích đầy đủ cho Antigravity 2.36.0.
+- **Sửa lỗi cập nhật tiện ích hạn mức theo thời gian thực**: Khắc phục lỗi tiện ích thanh trên, cửa sổ bật lên và huy hiệu mô hình không tự làm mới.
 
 </details>
 
 <details>
 <summary>Italiano</summary>
 
-- **Supporto per Antigravity 2.36.0**: Compatibilità verificata e aggiornata per Antigravity 2.36.0.
+- **Risolto aggiornamento in tempo reale del widget quota**: Corretto un problema per cui widget, popover e badge del modello non si aggiornavano dopo l’utilizzo.
 
 </details>
 
 <details>
 <summary>Bahasa Indonesia</summary>
 
-- **Dukungan Antigravity 2.36.0**: Kompatibilitas diperiksa dan diperbarui untuk Antigravity 2.36.0.
+- **Perbaikan pembaruan widget kuota real-time**: Memperbaiki masalah ketika widget atas, popover, dan lencana model gagal diperbarui.
 
 </details>
 
 <details>
 <summary>Türkçe</summary>
 
-- **Antigravity 2.36.0 Desteği**: Antigravity 2.36.0 için uyumluluk doğrulandı ve güncellendi.
+- **Anlık kota aracı yenileme düzeltmesi**: Kullanım sonrasında veya yenilemeye basıldığında üst araç, açılır pencere ve model rozetinin güncellenmemesi sorunu giderildi.
 
 </details>
 
 <details>
 <summary>Polski</summary>
 
-- **Wsparcie dla Antigravity 2.36.0**: Zweryfikowano i zaktualizowano zgodność z wersją Antigravity 2.36.0.
+- **Naprawa odświeżania widżetu limitów na żywo**: Rozwiązano problem, przez który górny widżet, dymek i plakietka modelu nie odświeżały się po użyciu.
 
 </details>

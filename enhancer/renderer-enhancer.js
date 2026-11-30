@@ -1,5 +1,5 @@
 /**
- * Antigravity Enhancer v4.1.4 - Modular Renderer Enhancer Engine
+ * Antigravity Enhancer v4.1.5 - Modular Renderer Enhancer Engine
  * Features: 15-Language Zero-Restart i18n, Translation Engine 3.0 (Slice + Composite DOM + Glossary),
  *           Quota Intelligence (Sparklines, Burn-Rate ETA & Alerts),
  *           Enhancer Control Center & Custom Shortcuts (x2tora/antigravity-enhancer)
@@ -11,7 +11,7 @@
   const ipc = electron_1 ? electron_1.ipcRenderer : null;
   const payload = (typeof __ENHANCER_PAYLOAD__ !== 'undefined' && __ENHANCER_PAYLOAD__) ? __ENHANCER_PAYLOAD__ : {};
   const ENHANCER_REPO = payload.repo || 'x2tora/antigravity-enhancer';
-  const ENHANCER_CURRENT_VERSION = payload.version || '4.1.4';
+  const ENHANCER_CURRENT_VERSION = payload.version || '4.1.5';
 
   const DEFAULT_PREFS = {
     shortcutCycleLang: 'Alt+Shift+L',
@@ -3260,6 +3260,10 @@
       const SHOW_QUOTA_KEY = 'antigravity_show_quota_widget';
       let lastQuotaData = null;
       let isFetchingQuota = false;
+      let activeFetchPromise = null;
+      let fetchSeq = 0;
+      let latestAppliedSeq = 0;
+      let sniffedCsrfToken = '';
       let retryCount = 0;
       let retryTimer = null;
       const MAX_RETRIES = 30;
@@ -3269,6 +3273,45 @@
       let countdownTimer = null;
       let currentActiveGroup = 'gemini';
       let lastObservedModelName = '';
+
+      function getCsrfToken() {
+        return (window.__APP_CONFIG__ && window.__APP_CONFIG__.csrfToken) || sniffedCsrfToken || '';
+      }
+
+      function sniffCsrfFromHeaders(headers) {
+        if (!headers || sniffedCsrfToken) return;
+        try {
+          if (typeof headers.get === 'function') {
+            const v = headers.get('x-codeium-csrf-token');
+            if (v) sniffedCsrfToken = String(v);
+            return;
+          }
+          if (Array.isArray(headers)) {
+            for (const pair of headers) {
+              if (Array.isArray(pair) && String(pair[0]).toLowerCase() === 'x-codeium-csrf-token' && pair[1]) {
+                sniffedCsrfToken = String(pair[1]);
+                return;
+              }
+            }
+            return;
+          }
+          if (typeof headers === 'object') {
+            for (const [k, v] of Object.entries(headers)) {
+              if (String(k).toLowerCase() === 'x-codeium-csrf-token' && v) {
+                sniffedCsrfToken = String(v);
+                return;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      function extractQuotaPayload(json) {
+        if (!json || typeof json !== 'object') return null;
+        if (json.response && typeof json.response === 'object') return json.response;
+        if (Array.isArray(json.groups)) return json;
+        return null;
+      }
 
       function resolveModelGroup(rawName) {
         if (!rawName) return null;
@@ -3398,26 +3441,40 @@
       }
 
       async function fetchQuotaData(force = false) {
-        const token = window.__APP_CONFIG__?.csrfToken;
+        const token = getCsrfToken();
         if (!token) return lastQuotaData || getCachedQuota();
-        if (isFetchingQuota && !force) return lastQuotaData || getCachedQuota();
+        if (activeFetchPromise && !force) return activeFetchPromise;
+        const seq = ++fetchSeq;
         isFetchingQuota = true;
-        try {
-          const res = await fetch('/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-codeium-csrf-token': token },
-            body: JSON.stringify({})
-          });
-          if (res.ok) {
-            const json = await res.json();
-            if (json?.response) {
-              lastQuotaData = json.response;
-              lastFetchTime = Date.now();
-              setCachedQuota(lastQuotaData);
+        const run = (async () => {
+          try {
+            const fetchFn = (typeof window !== 'undefined' && typeof window.fetch === 'function') ? window.fetch : fetch;
+            const res = await fetchFn('/exa.language_server_pb.LanguageServerService/RetrieveUserQuotaSummary', {
+              method: 'POST',
+              cache: 'no-store',
+              headers: { 'Content-Type': 'application/json', 'x-codeium-csrf-token': token },
+              body: JSON.stringify({})
+            });
+            if (res && res.ok) {
+              const json = await res.json();
+              const payloadData = extractQuotaPayload(json);
+              if (payloadData && seq >= latestAppliedSeq) {
+                latestAppliedSeq = seq;
+                lastQuotaData = payloadData;
+                lastFetchTime = Date.now();
+                setCachedQuota(lastQuotaData);
+              }
+            }
+          } catch (_) {} finally {
+            if (seq === fetchSeq) {
+              isFetchingQuota = false;
+              activeFetchPromise = null;
             }
           }
-        } catch (_) {} finally { isFetchingQuota = false; }
-        return lastQuotaData || getCachedQuota();
+          return lastQuotaData || getCachedQuota();
+        })();
+        activeFetchPromise = run;
+        return run;
       }
 
       function parseGroups(quotaResponse) {
@@ -3439,7 +3496,7 @@
           if (extractedModels && extractedModels.length > 0) target.models = extractedModels;
 
           for (const b of (g.buckets || [])) {
-            const win = (b.window || b.bucketId || '').toLowerCase();
+            const win = (b.window || b.bucketId || b.refreshWindowLabel || b.displayName || '').toLowerCase();
             const fraction = b.remainingFraction ?? (b.remaining?.case === 'remainingFraction' ? b.remaining.value : undefined);
             const targetTs = parseResetTargetTimestamp(b.description, b.resetTime);
             if (win.includes('5h')) {
@@ -3713,7 +3770,16 @@
         container.innerHTML = `${renderBadge('antigravity-badge-gemini', 'Gemini', 'var(--agy-accent, #A0A3F6)', gemini, 'gemini')}${dividerHtml}${renderBadge('antigravity-badge-other', qs.otherLabel || 'Other', 'var(--agy-fg-secondary, #9DA7C7)', other, 'other')}<button id="antigravity-quota-refresh-btn" title="${qs.refresh}" style="background:none;border:none;color:var(--agy-fg-secondary, #9DA7C7);cursor:pointer;padding:0;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>`;
         container.onclick = (e) => { e.stopPropagation(); toggleQuotaPopover(container, parsed); };
         const refBtn = container.querySelector('#antigravity-quota-refresh-btn');
-        if (refBtn) refBtn.onclick = (e) => { e.stopPropagation(); updateQuotaWidget(true); };
+        if (refBtn) {
+          refBtn.onclick = (e) => {
+            e.stopPropagation();
+            refBtn.style.opacity = '0.5';
+            updateQuotaWidget(true).finally(() => {
+              const b = document.getElementById('antigravity-quota-refresh-btn');
+              if (b) b.style.opacity = '1';
+            });
+          };
+        }
       }
 
       function extractTriggerModelText(trigger) {
@@ -3812,15 +3878,27 @@
         const data = await fetchQuotaData(force);
         if (data) {
           retryCount = 0;
-          const p = parseGroups(data);
-          renderWidget(widget, p, target.isMenuBar);
-          updateComposerModelQuota(p, currentActiveGroup);
-          try { window.dispatchEvent(new CustomEvent('antigravity-quota-snapshot', { detail: { ts: Date.now(), gemini: p.gemini, other: p.other } })); } catch (_) {}
+          applyParsedQuota(data, widget, target);
         } else if (retryCount < MAX_RETRIES) {
           retryCount++;
           clearTimeout(retryTimer);
           retryTimer = setTimeout(() => updateQuotaWidget(false), 1000);
         }
+      }
+
+      function applyParsedQuota(data, widgetEl, targetObj) {
+        const target = targetObj || findTargetContainer();
+        const widget = widgetEl || document.getElementById('antigravity-quota-widget');
+        if (!data || !target || !widget) return;
+        const p = parseGroups(data);
+        renderWidget(widget, p, target.isMenuBar);
+        updateComposerModelQuota(p, currentActiveGroup);
+        const openPop = document.getElementById('antigravity-quota-popover');
+        if (openPop) {
+          openPop.remove();
+          toggleQuotaPopover(widget, p);
+        }
+        try { window.dispatchEvent(new CustomEvent('antigravity-quota-snapshot', { detail: { ts: Date.now(), gemini: p.gemini, other: p.other } })); } catch (_) {}
       }
 
       function checkAndUpdateActiveModel(immediateFetch = false) {
@@ -3843,29 +3921,98 @@
         if (widget) widget.style.display = (e.detail ? e.detail.visible : isQuotaWidgetVisible()) ? 'inline-flex' : 'none';
       });
 
-      function scheduleSmartAutoUpdate(delayMs = 2000) {
-        if (Date.now() - lastFetchTime < MIN_FETCH_INTERVAL_MS) return;
+      function scheduleSmartAutoUpdate(delayMs = 1500) {
+        const elapsed = Date.now() - lastFetchTime;
+        const waitMs = Math.max(delayMs, elapsed < MIN_FETCH_INTERVAL_MS ? (MIN_FETCH_INTERVAL_MS - elapsed) : 0);
         clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => updateQuotaWidget(true), delayMs);
+        debounceTimer = setTimeout(() => updateQuotaWidget(true), waitMs);
       }
 
       try {
         const nativeFetch = window.fetch;
-        window.fetch = async function (...args) {
-          const res = await nativeFetch.apply(this, args);
-          try {
-            const url = (typeof args[0] === 'string') ? args[0] : (args[0]?.url || '');
-            if (url.includes('LanguageServerService') && !url.includes('RetrieveUserQuotaSummary')) {
-              scheduleSmartAutoUpdate(2000);
-            }
-          } catch (_) {}
-          return res;
-        };
+        if (typeof nativeFetch === 'function') {
+          window.fetch = async function (...args) {
+            try {
+              sniffCsrfFromHeaders(args[1] && args[1].headers);
+              sniffCsrfFromHeaders(args[0] && args[0].headers);
+            } catch (_) {}
+            const res = await nativeFetch.apply(this, args);
+            try {
+              const url = (typeof args[0] === 'string') ? args[0] : (args[0]?.url || '');
+              if (url.includes('RetrieveUserQuotaSummary')) {
+                if (res && res.ok && typeof res.clone === 'function') {
+                  res.clone().json().then((json) => {
+                    const payloadData = extractQuotaPayload(json);
+                    if (payloadData) {
+                      latestAppliedSeq = ++fetchSeq;
+                      lastQuotaData = payloadData;
+                      lastFetchTime = Date.now();
+                      setCachedQuota(lastQuotaData);
+                      applyParsedQuota(lastQuotaData);
+                    }
+                  }).catch(() => {});
+                }
+              } else if (url.includes('LanguageServerService')) {
+                if (!lastQuotaData && getCsrfToken()) updateQuotaWidget(true);
+                else scheduleSmartAutoUpdate(1500);
+              }
+            } catch (_) {}
+            return res;
+          };
+        }
+      } catch (_) {}
+
+      try {
+        if (typeof XMLHttpRequest !== 'undefined' && XMLHttpRequest.prototype) {
+          const origOpen = XMLHttpRequest.prototype.open;
+          const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
+          const origSend = XMLHttpRequest.prototype.send;
+          XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+            try { this.__agyUrl = String(url || ''); } catch (_) {}
+            return origOpen.apply(this, [method, url, ...rest]);
+          };
+          XMLHttpRequest.prototype.setRequestHeader = function (k, v) {
+            try {
+              if (String(k).toLowerCase() === 'x-codeium-csrf-token' && v) sniffedCsrfToken = String(v);
+            } catch (_) {}
+            return origSetHeader.apply(this, [k, v]);
+          };
+          XMLHttpRequest.prototype.send = function (...args) {
+            try {
+              const u = this.__agyUrl || '';
+              if (u.includes('LanguageServerService') && typeof this.addEventListener === 'function') {
+                this.addEventListener('load', () => {
+                  try {
+                    if (u.includes('RetrieveUserQuotaSummary') && this.status >= 200 && this.status < 300 && this.responseText) {
+                      const payloadData = extractQuotaPayload(JSON.parse(this.responseText));
+                      if (payloadData) {
+                        latestAppliedSeq = ++fetchSeq;
+                        lastQuotaData = payloadData;
+                        lastFetchTime = Date.now();
+                        setCachedQuota(lastQuotaData);
+                        applyParsedQuota(lastQuotaData);
+                        return;
+                      }
+                    }
+                    scheduleSmartAutoUpdate(1500);
+                  } catch (_) {}
+                });
+              }
+            } catch (_) {}
+            return origSend.apply(this, args);
+          };
+        }
       } catch (_) {}
 
       updateQuotaWidget();
       setInterval(() => { if (!document.hidden) checkAndUpdateActiveModel(false); }, 1000);
-      setInterval(() => { if (!document.hidden) updateQuotaWidget(true); }, 60000);
+      setInterval(() => { if (!document.hidden) updateQuotaWidget(true); }, 30000);
+      window.addEventListener('focus', () => {
+        if (Date.now() - lastFetchTime > 15000) updateQuotaWidget(true);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - lastFetchTime > 15000) updateQuotaWidget(true);
+      });
       document.addEventListener('click', (e) => {
         try {
           const item = e.target.closest && e.target.closest('[data-testid="model-selector-item"], [data-testid="model-selector-custom-item"], [data-testid="model-selector-effort-option"], [data-model-label], [data-model-base]');
