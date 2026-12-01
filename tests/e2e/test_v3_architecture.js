@@ -219,11 +219,11 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.1.5 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.1.6 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.1.5');
+  assert.strictEqual(manifest.version, '4.1.6');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
   assert.strictEqual(manifest.testedAppVersion, '2.36.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
@@ -1561,6 +1561,50 @@ registerTest(2, 'F26', 'isUntranslatableNoise filters Korean/shortcuts/timers/pa
   assert.strictEqual(hooks.isUntranslatableNoise('Catppuccin'), true);
   assert.strictEqual(hooks.isUntranslatableNoise('F1F2FD'), true);
   assert.strictEqual(hooks.isUntranslatableNoise('polyline|path'), true);
+});
+
+registerTest(2, 'F26', 'False-positive guard: 2D/3D/10M/60W/uv/Exa/Wiz and chat markdown prose are never falsely translated while buttons still translate', () => {
+  let d2El, d3El, m10El, w60El, uvEl, proseWrap, prose2d, proseSettings, proseBtn;
+  createRendererHarness('ko', (document, patchEl) => {
+    d2El = patchEl(document.createElement('span'));
+    d2El.appendChild(new MockText('2D'));
+    d3El = patchEl(document.createElement('span'));
+    d3El.appendChild(new MockText('3D'));
+    m10El = patchEl(document.createElement('span'));
+    m10El.appendChild(new MockText('10M'));
+    w60El = patchEl(document.createElement('span'));
+    w60El.appendChild(new MockText('60W'));
+    uvEl = patchEl(document.createElement('span'));
+    uvEl.appendChild(new MockText('uv'));
+
+    proseWrap = patchEl(document.createElement('div'));
+    proseWrap.setAttribute('class', 'prose markdown-body');
+    prose2d = patchEl(document.createElement('strong'));
+    prose2d.appendChild(new MockText('2d'));
+    proseSettings = patchEl(document.createElement('strong'));
+    proseSettings.appendChild(new MockText('Settings'));
+    proseBtn = patchEl(document.createElement('button'));
+    proseBtn.appendChild(new MockText('Copy'));
+    proseWrap.appendChild(prose2d);
+    proseWrap.appendChild(proseSettings);
+    proseWrap.appendChild(proseBtn);
+
+    document.body.appendChild(d2El);
+    document.body.appendChild(d3El);
+    document.body.appendChild(m10El);
+    document.body.appendChild(w60El);
+    document.body.appendChild(uvEl);
+    document.body.appendChild(proseWrap);
+  });
+
+  assert.strictEqual(d2El.textContent, '2D', 'Uppercase 2D must NOT translate to 2일');
+  assert.strictEqual(d3El.textContent, '3D', 'Uppercase 3D must NOT translate to 3일');
+  assert.strictEqual(m10El.textContent, '10M', 'Uppercase 10M must NOT translate to 10분');
+  assert.strictEqual(w60El.textContent, '60W', 'Uppercase 60W must NOT translate to 60주');
+  assert.strictEqual(uvEl.textContent, 'uv', 'Tool name uv must NOT expand into a sentence');
+  assert.strictEqual(prose2d.textContent, '2d', 'Lowercase 2d inside chat markdown prose must NOT translate');
+  assert.strictEqual(proseSettings.textContent, 'Settings', 'UI word inside chat markdown prose must NOT translate');
+  assert.strictEqual(proseBtn.textContent, '복사', 'Interactive button inside prose container must still translate');
 });
 
 registerTest(2, 'F26', 'Translation Engine 3.0 translates inline composite DOM templates across languages and reverts preserving exact child element identity', () => {
