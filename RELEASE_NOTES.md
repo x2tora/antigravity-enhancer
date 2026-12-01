@@ -1,117 +1,117 @@
-# Antigravity Enhancer v4.1.6
+# Antigravity Enhancer v4.1.7
 
 ## Changes
-- **Protected Chat & Markdown Content**: Chat messages and markdown prose are no longer altered by UI translations, while interactive buttons and menus stay localized.
-- **Fixed Short-Unit & Brand False Positives**: Stopped abbreviations like `2D`, `3D`, `10M`, `60W`, `uv`, `Exa`, and `Wiz` from being mistakenly translated as time units or expanded descriptions.
+- **Antigravity 2.37.0 Support**: Updated compatibility and verified full patch support for Antigravity 2.37.0.
+- **Expanded UI Translations**: Added missing SSH host, project search, activity summary, and navigation translations across all 15 languages.
 
 <details>
 <summary>한국어</summary>
 
-- **채팅·마크다운 본문 번역 보호**: 채팅 메시지와 마크다운 본문 텍스트는 번역에서 제외하고, 버튼·메뉴 같은 실제 UI 요소만 번역되도록 개선했습니다.
-- **단위·도구명 오번역 수정**: `2D`, `3D`, `10M`, `60W`가 시간(`2일`, `3일`, `10분`, `60주`)으로 바뀌거나 `uv`, `Exa`, `Wiz` 등이 설명 문장으로 치환되던 오번역을 수정했습니다.
+- **Antigravity 2.37.0 호환성 업데이트**: 최신 Antigravity 2.37.0 버전에 맞춰 호환성과 패치 동작을 검증하고 업데이트했습니다.
+- **UI 번역 보완**: SSH 호스트 연결, 프로젝트 검색, 작업 요약 및 턴 이동 문구를 15개 언어에 추가했습니다.
 
 </details>
 
 <details>
 <summary>日本語</summary>
 
-- **チャット・Markdown 本文の誤翻訳防止**: チャット本文や Markdown 内のテキストを翻訳対象から除外し、ボタンやメニューなどの UI 要素のみを翻訳するようにしました。
-- **単位・ツール名の誤変換を修正**: `2D`・`3D`・`10M`・`60W` が時間表記に変わったり、`uv`・`Exa`・`Wiz` が説明文に展開される問題を修正しました。
+- **Antigravity 2.37.0 対応**: 最新の Antigravity 2.37.0 向けに互換性を検証・更新しました。
+- **UI 翻訳を拡充**: SSH ホスト接続、プロジェクト検索、アクティビティ要約などの翻訳を全15言語に追加しました。
 
 </details>
 
 <details>
 <summary>简体中文</summary>
 
-- **保护聊天与 Markdown 正文**：聊天消息和 Markdown 正文不再受界面翻译影响，仅翻译按钮与菜单等交互元素。
-- **修复缩写与工具名误译**：修复了 `2D`、`3D`、`10M`、`60W` 被误译为时间单位以及 `uv`、`Exa`、`Wiz` 被展开为说明的问题。
+- **支持 Antigravity 2.37.0**：已验证并更新对最新 Antigravity 2.37.0 版本的完整兼容支持。
+- **扩展界面翻译**：为全部 15 种语言补齐了 SSH 主机、项目搜索、活动摘要与轮次跳转翻译。
 
 </details>
 
 <details>
 <summary>繁體中文</summary>
 
-- **保護聊天與 Markdown 內文**：聊天訊息與 Markdown 內文不再受介面翻譯影響，僅翻譯按鈕與選單等互動元件。
-- **修復縮寫與工具名誤譯**：修復了 `2D`、`3D`、`10M`、`60W` 被誤譯為時間單位，以及 `uv`、`Exa`、`Wiz` 被展開為說明的問題。
+- **支援 Antigravity 2.37.0**：已驗證並更新對最新 Antigravity 2.37.0 版本的完整相容支援。
+- **擴充介面翻譯**：為全部 15 種語言補齊了 SSH 主機、專案搜尋、活動摘要與輪次跳轉翻譯。
 
 </details>
 
 <details>
 <summary>Español</summary>
 
-- **Protección de mensajes y Markdown**: El texto de chats y Markdown ya no se ve afectado por las traducciones de interfaz, manteniendo botones y menús traducidos.
-- **Corrección de falsos positivos**: Se evitó que abreviaturas como `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` o `Wiz` se traduzcan erróneamente como tiempo o descripciones.
+- **Compatibilidad con Antigravity 2.37.0**: Se actualizó y verificó la compatibilidad completa para Antigravity 2.37.0.
+- **Traducciones ampliadas**: Se añadieron traducciones de hosts SSH, búsqueda de proyectos, resúmenes de actividad y navegación en los 15 idiomas.
 
 </details>
 
 <details>
 <summary>Français</summary>
 
-- **Protection du contenu de chat et Markdown** : Les messages et textes Markdown ne sont plus modifiés par la traduction de l’interface, tout en conservant les boutons et menus traduits.
-- **Correction des faux positifs** : Les abréviations comme `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` et `Wiz` ne sont plus traduites par erreur en durées ou descriptions.
+- **Compatibilité Antigravity 2.37.0** : Compatibilité vérifiée et mise à jour pour Antigravity 2.37.0.
+- **Traductions étendues** : Ajout des chaînes pour les hôtes SSH, la recherche de projets, les résumés d’activité et la navigation dans les 15 langues.
 
 </details>
 
 <details>
 <summary>Deutsch</summary>
 
-- **Schutz für Chat- und Markdown-Inhalte**: Chat-Nachrichten und Markdown-Fließtext werden nicht mehr durch UI-Übersetzungen verändert, während Schaltflächen und Menüs übersetzt bleiben.
-- **Fehlübersetzungen behoben**: Kürzel wie `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` und `Wiz` werden nicht mehr fälschlich als Zeitangaben oder Beschreibungen übersetzt.
+- **Antigravity 2.37.0-Unterstützung**: Kompatibilität für Antigravity 2.37.0 geprüft und aktualisiert.
+- **Erweiterte UI-Übersetzungen**: Fehlende Übersetzungen für SSH-Hosts, Projektsuche, Aktivitätszusammenfassungen und Navigation in allen 15 Sprachen ergänzt.
 
 </details>
 
 <details>
 <summary>Русский</summary>
 
-- **Защита текста чата и Markdown**: Сообщения и текст Markdown больше не затрагиваются переводом интерфейса, при этом кнопки и меню остаются переведёнными.
-- **Исправлены ложные срабатывания**: Обозначения вроде `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` и `Wiz` больше не переводятся ошибочно как время или описания.
+- **Поддержка Antigravity 2.37.0**: Проверена и обновлена полная совместимость с Antigravity 2.37.0.
+- **Расширены переводы интерфейса**: Добавлены переводы для SSH-хостов, поиска проектов, сводок действий и навигации для всех 15 языков.
 
 </details>
 
 <details>
 <summary>Português (Brasil)</summary>
 
-- **Proteção de mensagens e Markdown**: Textos de chat e Markdown não são mais alterados pelas traduções da interface, mantendo botões e menus traduzidos.
-- **Correção de falsos positivos**: Siglas como `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` e `Wiz` não são mais traduzidas erroneamente como tempo ou descrições.
+- **Suporte ao Antigravity 2.37.0**: Compatibilidade verificada e atualizada para o Antigravity 2.37.0.
+- **Traduções ampliadas**: Adicionadas traduções para hosts SSH, busca de projetos, resumos de atividade e navegação nos 15 idiomas.
 
 </details>
 
 <details>
 <summary>Tiếng Việt</summary>
 
-- **Bảo vệ nội dung trò chuyện & Markdown**: Tin nhắn và văn bản Markdown không còn bị ảnh hưởng bởi bản dịch giao diện, trong khi nút và menu vẫn được dịch.
-- **Sửa lỗi dịch nhầm đơn vị & tên công cụ**: Ngăn `2D`, `3D`, `10M`, `60W`, `uv`, `Exa`, `Wiz` bị dịch nhầm thành đơn vị thời gian hoặc mô tả dài.
+- **Hỗ trợ Antigravity 2.37.0**: Đã kiểm tra và cập nhật tương thích đầy đủ cho Antigravity 2.37.0.
+- **Mở rộng bản dịch giao diện**: Bổ sung bản dịch cho máy chủ SSH, tìm kiếm dự án, tóm tắt hoạt động và điều hướng trên cả 15 ngôn ngữ.
 
 </details>
 
 <details>
 <summary>Italiano</summary>
 
-- **Protezione di chat e contenuti Markdown**: I messaggi e i testi Markdown non vengono più alterati dalle traduzioni UI, mantenendo tradotti pulsanti e menu.
-- **Risolti falsi positivi**: Sigle come `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` e `Wiz` non vengono più tradotte erroneamente come durate o descrizioni.
+- **Supporto per Antigravity 2.37.0**: Compatibilità verificata e aggiornata per Antigravity 2.37.0.
+- **Traduzioni UI ampliate**: Aggiunte traduzioni per host SSH, ricerca progetti, riepiloghi attività e navigazione in tutte le 15 lingue.
 
 </details>
 
 <details>
 <summary>Bahasa Indonesia</summary>
 
-- **Perlindungan Konten Obrolan & Markdown**: Pesan obrolan dan teks Markdown tidak lagi terpengaruh terjemahan UI, sementara tombol dan menu tetap diterjemahkan.
-- **Perbaikan Salah Terjemahan**: Singkatan seperti `2D`, `3D`, `10M`, `60W`, `uv`, `Exa`, dan `Wiz` tidak lagi salah diterjemahkan sebagai satuan waktu atau deskripsi.
+- **Dukungan Antigravity 2.37.0**: Kompatibilitas diperiksa dan diperbarui untuk Antigravity 2.37.0.
+- **Terjemahan UI Diperluas**: Menambahkan terjemahan host SSH, pencarian proyek, ringkasan aktivitas, dan navigasi di seluruh 15 bahasa.
 
 </details>
 
 <details>
 <summary>Türkçe</summary>
 
-- **Sohbet ve Markdown İçeriği Koruması**: Sohbet mesajları ve Markdown metinleri artık arayüz çevirilerinden etkilenmez; düğmeler ve menüler çevrilmeye devam eder.
-- **Yanlış Çeviriler Düzeltildi**: `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` ve `Wiz` gibi ifadelerin yanlışlıkla süre veya açıklama olarak çevrilmesi engellendi.
+- **Antigravity 2.37.0 Desteği**: Antigravity 2.37.0 için uyumluluk doğrulandı ve güncellendi.
+- **Genişletilmiş Arayüz Çevirileri**: 15 dilin tamamına SSH ana bilgisayarları, proje arama, etkinlik özeti ve gezinme çevirileri eklendi.
 
 </details>
 
 <details>
 <summary>Polski</summary>
 
-- **Ochrona treści czatu i Markdown**: Wiadomości czatu i tekst Markdown nie są już zmieniane przez tłumaczenia interfejsu, przy zachowaniu tłumaczenia przycisków i menu.
-- **Usunięto błędne tłumaczenia**: Skróty takie jak `2D`, `3D`, `10M`, `60W`, `uv`, `Exa` i `Wiz` nie są już mylnie tłumaczone jako jednostki czasu lub opisy.
+- **Wsparcie dla Antigravity 2.37.0**: Zweryfikowano i zaktualizowano zgodność z wersją Antigravity 2.37.0.
+- **Rozszerzone tłumaczenia UI**: Dodano brakujące tłumaczenia hostów SSH, wyszukiwania projektów, podsumowań aktywności i nawigacji we wszystkich 15 językach.
 
 </details>
