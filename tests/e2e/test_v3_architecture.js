@@ -219,11 +219,11 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.2.0 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.2.1 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.2.0');
+  assert.strictEqual(manifest.version, '4.2.1');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
   assert.strictEqual(manifest.testedAppVersion, '2.39.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
@@ -1775,4 +1775,56 @@ registerTest(1, 'F28', '2.39.0 app-logo-menu and Open IDE titlebar hooks render 
     'Quick language button must omit extra right margin inside 2.39.0 gap-1 header'
   );
   assert.ok(window.__agEnhancerTestHooks);
+});
+
+registerTest(2, 'F28', 'Slash-command menu preserves command names & fuzzy highlights while translating descriptions', () => {
+  let cmdLabelEl, splitCmdNameEl, descWholeEl, descHighlightEl;
+  createRendererHarness('ko', (doc, patchEl) => {
+    const listbox = patchEl(new MockElement('div'));
+    listbox.setAttribute('role', 'listbox');
+    listbox.setAttribute('data-mention-menu', '');
+
+    const row1 = patchEl(new MockElement('div'));
+    cmdLabelEl = patchEl(new MockElement('span'));
+    cmdLabelEl.setAttribute('data-testid', 'menu-option-label');
+    const hl1 = patchEl(new MockElement('span'));
+    hl1.setAttribute('data-testid', 'fuzzy-match-highlight');
+    hl1.appendChild(new MockText('plan'));
+    cmdLabelEl.appendChild(hl1);
+    descWholeEl = patchEl(new MockElement('span'));
+    descWholeEl.setAttribute('data-testid', 'menu-option-description');
+    descWholeEl.appendChild(new MockText('Settings'));
+    row1.appendChild(cmdLabelEl);
+    row1.appendChild(descWholeEl);
+
+    const row2 = patchEl(new MockElement('div'));
+    splitCmdNameEl = patchEl(new MockElement('span'));
+    splitCmdNameEl.setAttribute('data-testid', 'menu-option-label');
+    const hl2 = patchEl(new MockElement('span'));
+    hl2.setAttribute('data-testid', 'fuzzy-match-highlight');
+    hl2.appendChild(new MockText('plan'));
+    splitCmdNameEl.appendChild(hl2);
+    splitCmdNameEl.appendChild(new MockText('ning-and-task-breakdown'));
+
+    const desc2 = patchEl(new MockElement('span'));
+    desc2.setAttribute('data-testid', 'menu-option-description');
+    desc2.appendChild(new MockText('Use when '));
+    descHighlightEl = patchEl(new MockElement('span'));
+    descHighlightEl.setAttribute('data-testid', 'fuzzy-match-highlight');
+    descHighlightEl.appendChild(new MockText('plan'));
+    desc2.appendChild(descHighlightEl);
+    desc2.appendChild(new MockText('ning'));
+
+    row2.appendChild(splitCmdNameEl);
+    row2.appendChild(desc2);
+
+    listbox.appendChild(row1);
+    listbox.appendChild(row2);
+    doc.body.appendChild(listbox);
+  });
+
+  assert.strictEqual(cmdLabelEl.textContent, 'plan', 'Slash command name must remain untranslated');
+  assert.strictEqual(splitCmdNameEl.textContent, 'planning-and-task-breakdown', 'Highlighted slash command name must not mangle into 플랜ning');
+  assert.strictEqual(descHighlightEl.textContent, 'plan', 'Fuzzy-match highlight inside description must not translate mid-word');
+  assert.notStrictEqual(descWholeEl.textContent, 'Settings', 'Slash command description text must still translate');
 });
