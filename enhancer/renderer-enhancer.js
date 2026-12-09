@@ -1,5 +1,5 @@
 /**
- * Antigravity Enhancer v4.1.10 - Modular Renderer Enhancer Engine
+ * Antigravity Enhancer v4.2.0 - Modular Renderer Enhancer Engine
  * Features: 15-Language Zero-Restart i18n, Translation Engine 3.0 (Slice + Composite DOM + Glossary),
  *           Quota Intelligence (Sparklines, Burn-Rate ETA & Alerts),
  *           Enhancer Control Center & Custom Shortcuts (x2tora/antigravity-enhancer)
@@ -11,7 +11,7 @@
   const ipc = electron_1 ? electron_1.ipcRenderer : null;
   const payload = (typeof __ENHANCER_PAYLOAD__ !== 'undefined' && __ENHANCER_PAYLOAD__) ? __ENHANCER_PAYLOAD__ : {};
   const ENHANCER_REPO = payload.repo || 'x2tora/antigravity-enhancer';
-  const ENHANCER_CURRENT_VERSION = payload.version || '4.1.10';
+  const ENHANCER_CURRENT_VERSION = payload.version || '4.2.0';
 
   const DEFAULT_PREFS = {
     shortcutCycleLang: 'Alt+Shift+L',
@@ -2773,6 +2773,9 @@
     const moreActions = document.querySelector('[data-testid="titlebar-more-actions"]');
     if (moreActions && moreActions.parentElement) return { container: moreActions.parentElement, before: moreActions, isMenuBar: false };
 
+    const openIdeBtn = document.querySelector('[data-testid="open-editor-empty"], [data-testid="open-editor-single"], [data-testid="open-editor-multi"]');
+    if (openIdeBtn && openIdeBtn.parentElement) return { container: openIdeBtn.parentElement, before: openIdeBtn, isMenuBar: false };
+
     const conciergeActions = document.querySelector('[data-testid="concierge-titlebar-more-actions"]');
     if (conciergeActions && conciergeActions.parentElement) return { container: conciergeActions.parentElement, before: conciergeActions, isMenuBar: false };
 
@@ -3037,8 +3040,8 @@
       pill.setAttribute('role', 'button');
       pill.setAttribute('tabindex', '0');
       pill.setAttribute('translate', 'no');
-      pill.className = 'flex items-center whitespace-nowrap cursor-pointer text-[11px] font-medium h-6 pl-2 pr-2 rounded-md select-none notranslate';
-      pill.style.cssText = 'display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;background:var(--agy-accent, #A0A3F6);color:var(--agy-accent-fg, #0B0B0E);font-size:11px;font-weight:600;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag;margin-right:4px;z-index:101;transition:opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);';
+      pill.className = 'flex items-center whitespace-nowrap cursor-pointer text-[11px] font-medium h-[26px] pl-2 pr-2 rounded-[7px] select-none notranslate';
+      pill.style.cssText = `display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border-radius:7px;background:var(--agy-accent, #A0A3F6);color:var(--agy-accent-fg, #0B0B0E);font-size:11px;font-weight:600;line-height:1;white-space:nowrap;flex-shrink:0;cursor:pointer;app-region:no-drag;-webkit-app-region:no-drag;margin-right:${target.isMenuBar ? '4px' : '0'};z-index:101;transition:opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);`;
       pill.innerHTML = `<span id="antigravity-enhancer-update-label">${h.updateAvailablePill}</span><span class="flex items-center" style="display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>`;
       pill.onmouseenter = () => { pill.style.opacity = '0.9'; };
       pill.onmouseleave = () => { pill.style.opacity = '1'; };
@@ -3058,6 +3061,7 @@
     } else {
       const lbl = pill.querySelector('#antigravity-enhancer-update-label');
       if (lbl && lbl.textContent !== h.updateAvailablePill) lbl.textContent = h.updateAvailablePill;
+      pill.style.marginRight = target.isMenuBar ? '4px' : '0';
     }
     pill.title = `AntigravityEnhanced v${enhancerUpdateInfo.remoteVersion}`;
 
@@ -3080,6 +3084,93 @@
     const oldHubBtn = document.getElementById('antigravity-enhancer-hub-btn');
     if (oldHubBtn) oldHubBtn.remove();
     injectEnhancerUpdatePill();
+
+    const h = getHubStrings();
+    const hasUpdate = Boolean(enhancerUpdateInfo && enhancerUpdateInfo.hasUpdate && enhancerUpdateInfo.remoteVersion);
+    const updateBadge = hasUpdate ? `v${enhancerUpdateInfo.remoteVersion}` : '';
+    const versionText = `${h.patchVersionPrefix} ${ENHANCER_CURRENT_VERSION}`;
+    const ccMenuLabel = getControlCenterStrings(activeLanguage).menuItem;
+
+    // 2.39.0+: Compact App Logo Menu (top-left "A ⌄" trigger & dropdown)
+    const logoTrigger = document.querySelector('[data-testid="app-logo-menu-trigger"]');
+    if (logoTrigger) {
+      if (!logoTrigger.querySelector('#antigravity-enhanced-tag')) {
+        const tag = document.createElement('span');
+        tag.id = 'antigravity-enhanced-tag';
+        tag.className = 'notranslate';
+        tag.setAttribute('translate', 'no');
+        tag.style.cssText = 'color:var(--agy-accent, #A0A3F6);font-size:11px;font-weight:600;margin-left:4px;margin-right:2px;line-height:1;';
+        tag.style.color = 'var(--agy-accent, #A0A3F6)';
+        tag.textContent = 'Enhanced';
+        if (logoTrigger.lastChild) logoTrigger.insertBefore(tag, logoTrigger.lastChild);
+        else logoTrigger.appendChild(tag);
+      }
+
+      const logoMenu = document.querySelector('[data-testid="app-logo-menu"]');
+      if (logoMenu) {
+        let section = logoMenu.querySelector('#antigravity-enhancer-menu-section');
+        if (section) {
+          const verSpan = section.querySelector('#antigravity-menu-patch-version-label');
+          if (verSpan && verSpan.textContent !== versionText) verSpan.textContent = versionText;
+          const badgeEl = section.querySelector('.antigravity-menu-badge');
+          if (badgeEl) badgeEl.textContent = updateBadge;
+          const ccSpan = section.querySelector('#antigravity-menu-control-center-label');
+          if (ccSpan && ccSpan.textContent !== ccMenuLabel) ccSpan.textContent = ccMenuLabel;
+          return;
+        }
+
+        section = document.createElement('div');
+        section.id = 'antigravity-enhancer-menu-section';
+        section.className = 'notranslate';
+        section.setAttribute('translate', 'no');
+
+        const sep = document.createElement('div');
+        sep.className = 'h-px bg-border my-1';
+        section.appendChild(sep);
+
+        const group = document.createElement('div');
+        group.className = 'flex flex-col gap-px p-1';
+
+        const verRow = document.createElement('div');
+        verRow.id = 'antigravity-menu-patch-version';
+        verRow.className = 'text-sm px-2 py-1 text-muted-foreground font-medium select-none flex items-center justify-between gap-2';
+        const verLabel = document.createElement('span');
+        verLabel.id = 'antigravity-menu-patch-version-label';
+        verLabel.textContent = versionText;
+        verRow.appendChild(verLabel);
+        if (updateBadge) {
+          const badge = document.createElement('span');
+          badge.className = 'antigravity-menu-badge';
+          badge.style.cssText = 'color:var(--agy-accent, #A0A3F6);font-size:11px;font-weight:600;margin-left:8px;font-variant-numeric:tabular-nums;';
+          badge.textContent = updateBadge;
+          verRow.appendChild(badge);
+        }
+
+        const ccBtn = document.createElement('button');
+        ccBtn.type = 'button';
+        ccBtn.id = 'antigravity-menu-control-center';
+        ccBtn.setAttribute('data-enhancer-injected', 'true');
+        ccBtn.className = 'w-full px-2 py-1.5 text-left rounded-md text-sm flex items-center justify-between gap-2 cursor-pointer hover:bg-secondary text-foreground transition-colors outline-none border-none bg-transparent';
+        const ccLabel = document.createElement('span');
+        ccLabel.id = 'antigravity-menu-control-center-label';
+        ccLabel.textContent = ccMenuLabel;
+        ccBtn.appendChild(ccLabel);
+        ccBtn.onclick = (e) => {
+          if (e) {
+            if (e.stopPropagation) e.stopPropagation();
+            if (e.preventDefault) e.preventDefault();
+          }
+          closeNativeTitleMenu();
+          openControlCenterModal('general', { forceOpen: true });
+        };
+
+        group.appendChild(verRow);
+        group.appendChild(ccBtn);
+        section.appendChild(group);
+        logoMenu.appendChild(section);
+      }
+      return;
+    }
 
     const menuBar = document.querySelector('[data-testid="title-menu-bar"]');
     const items = menuBar
@@ -3125,13 +3216,7 @@
       (firstNativeOpt.parentElement && firstNativeOpt.parentElement.parentElement);
     if (!dropdown) return;
 
-    const h = getHubStrings();
-    const hasUpdate = Boolean(enhancerUpdateInfo && enhancerUpdateInfo.hasUpdate && enhancerUpdateInfo.remoteVersion);
-    const updateBadge = hasUpdate ? `v${enhancerUpdateInfo.remoteVersion}` : '';
-    const versionText = `${h.patchVersionPrefix} ${ENHANCER_CURRENT_VERSION}`;
-
     let section = dropdown.querySelector('#antigravity-enhancer-menu-section');
-    const ccMenuLabel = getControlCenterStrings(activeLanguage).menuItem;
     if (section) {
       const verSpan = section.querySelector('#antigravity-menu-patch-version span');
       if (verSpan && verSpan.textContent !== versionText) verSpan.textContent = versionText;
@@ -3188,14 +3273,23 @@
       quickLangBtn.setAttribute('aria-label', 'Quick switch language');
       const langCode = (activeLanguage || 'ko').toUpperCase();
       quickLangBtn.title = `언어 선택 / Select Language (${langCode}) - Alt+Shift+L`;
-      quickLangBtn.style.cssText = `display:inline-flex;align-items:center;justify-content:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;font-size:11px;font-weight:500;font-family:${getUiFontFamily(activeLanguage)};line-height:1;background:var(--agy-bg, #0B0B0E);border:1px solid var(--agy-border, rgba(202,211,245,0.12));color:var(--agy-fg, #CAD3F5);cursor:pointer;user-select:none;app-region:no-drag;-webkit-app-region:no-drag;outline:none;transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);margin-right:4px;white-space:nowrap;flex-shrink:0;z-index:101;`;
+      quickLangBtn.style.cssText = `display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 8px;border-radius:7px;font-size:11px;font-weight:500;font-family:${getUiFontFamily(activeLanguage)};line-height:1;background:var(--agy-bg, #0B0B0E);border:1px solid var(--agy-border, rgba(202,211,245,0.12));color:var(--agy-fg, #CAD3F5);cursor:pointer;user-select:none;app-region:no-drag;-webkit-app-region:no-drag;outline:none;transition:background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);margin-right:${target.isMenuBar ? '4px' : '0'};white-space:nowrap;flex-shrink:0;z-index:101;`;
       quickLangBtn.innerHTML = `<svg class="shrink-0 pointer-events-none" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color:var(--agy-fg-secondary, #9DA7C7);"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span id="antigravity-quick-lang-label" class="pointer-events-none" style="font-weight:600;font-size:11px;line-height:1;">${langCode}</span><svg class="shrink-0 pointer-events-none" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color:var(--agy-fg-muted, #818BA8);"><polyline points="6 9 12 15 18 9"></polyline></svg>`;
+      quickLangBtn.onmouseenter = () => {
+        quickLangBtn.style.borderColor = 'var(--agy-border-strong, rgba(202,211,245,0.22))';
+        quickLangBtn.style.background = 'var(--agy-surface, #111217)';
+      };
+      quickLangBtn.onmouseleave = () => {
+        quickLangBtn.style.borderColor = 'var(--agy-border, rgba(202,211,245,0.12))';
+        quickLangBtn.style.background = 'var(--agy-bg, #0B0B0E)';
+      };
       quickLangBtn.onclick = (e) => { e.stopPropagation(); e.preventDefault(); toggleQuickLangMenu(quickLangBtn); };
     } else {
       const lbl = quickLangBtn.querySelector('#antigravity-quick-lang-label');
       if (lbl && lbl.textContent !== (activeLanguage || 'ko').toUpperCase()) {
         lbl.textContent = (activeLanguage || 'ko').toUpperCase();
       }
+      quickLangBtn.style.marginRight = target.isMenuBar ? '4px' : '0';
     }
 
     const quotaWidget = document.getElementById('antigravity-quota-widget');
@@ -3247,8 +3341,9 @@
         quickMenu.remove();
       }
       try {
-        if (e.target && e.target.closest && e.target.closest('[data-testid="title-menu-bar-item"]')) {
+        if (e.target && e.target.closest && e.target.closest('[data-testid="title-menu-bar-item"], [data-testid="app-logo-menu-trigger"]')) {
           setTimeout(injectTitleMenuIntegration, 0);
+          setTimeout(injectTitleMenuIntegration, 60);
           scheduleInjectTitleMenuIntegration();
         }
       } catch (_) {}
@@ -3533,6 +3628,8 @@
         if (menuBar) return { container: menuBar, before: null, isMenuBar: true };
         const moreActions = document.querySelector('[data-testid="titlebar-more-actions"]');
         if (moreActions && moreActions.parentElement) return { container: moreActions.parentElement, before: moreActions, isMenuBar: false };
+        const openIdeBtn = document.querySelector('[data-testid="open-editor-empty"], [data-testid="open-editor-single"], [data-testid="open-editor-multi"]');
+        if (openIdeBtn && openIdeBtn.parentElement) return { container: openIdeBtn.parentElement, before: openIdeBtn, isMenuBar: false };
         const conciergeActions = document.querySelector('[data-testid="concierge-titlebar-more-actions"]');
         if (conciergeActions && conciergeActions.parentElement) return { container: conciergeActions.parentElement, before: conciergeActions, isMenuBar: false };
         const headerRow = document.querySelector('div.flex.w-full.min-w-0.select-none.items-center.justify-between');
@@ -3762,9 +3859,9 @@
         const { gemini, other } = parsed;
         const qs = getQuotaStrings();
         const isMac = navigator.platform && navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-        const rightMargin = isMenuBar ? (isMac ? '20px' : '140px') : '8px';
+        const rightMargin = isMenuBar ? (isMac ? '20px' : '140px') : '2px';
         container.className = 'agy-quota-capsule';
-        container.style.cssText = `display:${isQuotaWidgetVisible() ? 'inline-flex' : 'none'};align-items:center;gap:4px;padding:0 8px;height:24px;margin-left:${isMenuBar ? 'auto' : '0'};margin-right:${rightMargin};background:var(--agy-bg, #0B0B0E);border:1px solid var(--agy-border, rgba(202,211,245,0.12));border-radius:6px;color:var(--agy-fg, #CAD3F5);app-region:no-drag;-webkit-app-region:no-drag;user-select:none;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1;cursor:pointer;z-index:100;transition:border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);`;
+        container.style.cssText = `display:${isQuotaWidgetVisible() ? 'inline-flex' : 'none'};align-items:center;gap:4px;padding:0 8px;height:26px;margin-left:${isMenuBar ? 'auto' : '0'};margin-right:${rightMargin};background:var(--agy-bg, #0B0B0E);border:1px solid var(--agy-border, rgba(202,211,245,0.12));border-radius:7px;color:var(--agy-fg, #CAD3F5);app-region:no-drag;-webkit-app-region:no-drag;user-select:none;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1;cursor:pointer;z-index:100;transition:border-color 150ms cubic-bezier(0.22, 1, 0.36, 1);`;
 
         const renderDual = (g) => {
           const hasH5 = (g.h5 !== null && g.h5 !== undefined);

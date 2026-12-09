@@ -219,13 +219,13 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.1.10 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.2.0 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.1.10');
+  assert.strictEqual(manifest.version, '4.2.0');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
-  assert.strictEqual(manifest.testedAppVersion, '2.38.0');
+  assert.strictEqual(manifest.testedAppVersion, '2.39.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
   for (const l of ['en', 'ko', 'ja', 'zh-CN', 'zh-TW', 'es', 'fr', 'de', 'ru', 'pt-BR', 'vi', 'it', 'id', 'tr', 'pl']) {
     assert.ok(typeof manifest.releaseNotesI18n[l] === 'string' && manifest.releaseNotesI18n[l].length > 10, `Missing manifest releaseNotesI18n for ${l}`);
@@ -1725,4 +1725,54 @@ registerTest(2, 'F28', 'Enhancer UI adapts dynamically to Light, Dark, custom BG
   const uiBody = src.slice(src.indexOf('// 3. Copy Toast Notification'));
   const stripped = uiBody.replace(/var\(--agy-[a-z0-9-]+,\s*[^)]+\)/g, '').replace(/color:#FFFFFF/g, '');
   assert.strictEqual(/#[0-9a-fA-F]{3,8}\b/.test(stripped), false, 'All Enhancer UI colors must use var(--agy-*) theme tokens');
+});
+
+registerTest(1, 'F28', '2.39.0 app-logo-menu and Open IDE titlebar hooks render Enhanced tag, Control Center row, and aligned header widgets', () => {
+  const { window, document } = createRendererHarness('ko', (doc, patchEl) => {
+    const titleRow = patchEl(new MockElement('div'));
+    titleRow.className = 'flex w-full min-w-0 select-none items-center justify-between';
+
+    const leftGroup = patchEl(new MockElement('div'));
+    const logoTrigger = patchEl(new MockElement('button'));
+    logoTrigger.setAttribute('data-testid', 'app-logo-menu-trigger');
+    const logoSvg = patchEl(new MockElement('svg'));
+    const arrowSvg = patchEl(new MockElement('svg'));
+    logoTrigger.appendChild(logoSvg);
+    logoTrigger.appendChild(arrowSvg);
+    leftGroup.appendChild(logoTrigger);
+
+    const logoMenu = patchEl(new MockElement('div'));
+    logoMenu.setAttribute('data-testid', 'app-logo-menu');
+    leftGroup.appendChild(logoMenu);
+
+    const rightEnd = patchEl(new MockElement('div'));
+    rightEnd.className = 'flex items-center gap-1';
+    const openIdeBtn = patchEl(new MockElement('button'));
+    openIdeBtn.setAttribute('data-testid', 'open-editor-single');
+    openIdeBtn.appendChild(new MockText('Open IDE'));
+    rightEnd.appendChild(openIdeBtn);
+
+    titleRow.appendChild(leftGroup);
+    titleRow.appendChild(rightEnd);
+    doc.body.appendChild(titleRow);
+  });
+
+  const enhancedTag = document.getElementById('antigravity-enhanced-tag');
+  assert.ok(enhancedTag, 'Must inject #antigravity-enhanced-tag inside app-logo-menu-trigger');
+  assert.strictEqual(enhancedTag.textContent, 'Enhanced');
+
+  const menuSection = document.getElementById('antigravity-enhancer-menu-section');
+  assert.ok(menuSection, 'Must inject #antigravity-enhancer-menu-section inside app-logo-menu');
+  assert.ok(document.getElementById('antigravity-menu-patch-version'), 'Must render patch version row inside app-logo-menu');
+  assert.ok(document.getElementById('antigravity-menu-control-center'), 'Must render Control Center button inside app-logo-menu');
+
+  const quickLangBtn = document.getElementById('antigravity-quick-lang-btn');
+  assert.ok(quickLangBtn, 'Must inject quick language button next to Open IDE');
+  const parentChildren = quickLangBtn.parentElement.childNodes || [];
+  assert.strictEqual(parentChildren[parentChildren.length - 1].getAttribute('data-testid'), 'open-editor-single', 'Quick language button must appear before Open IDE');
+  assert.ok(
+    (quickLangBtn.style.cssText && quickLangBtn.style.cssText.includes('margin-right:0')) || quickLangBtn.style.marginRight === '0',
+    'Quick language button must omit extra right margin inside 2.39.0 gap-1 header'
+  );
+  assert.ok(window.__agEnhancerTestHooks);
 });
