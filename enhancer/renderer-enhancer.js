@@ -1,5 +1,5 @@
 /**
- * Antigravity Enhancer v4.2.1 - Modular Renderer Enhancer Engine
+ * Antigravity Enhancer v4.2.2 - Modular Renderer Enhancer Engine
  * Features: 15-Language Zero-Restart i18n, Translation Engine 3.0 (Slice + Composite DOM + Glossary),
  *           Quota Intelligence (Sparklines, Burn-Rate ETA & Alerts),
  *           Enhancer Control Center & Custom Shortcuts (x2tora/antigravity-enhancer)
@@ -11,7 +11,7 @@
   const ipc = electron_1 ? electron_1.ipcRenderer : null;
   const payload = (typeof __ENHANCER_PAYLOAD__ !== 'undefined' && __ENHANCER_PAYLOAD__) ? __ENHANCER_PAYLOAD__ : {};
   const ENHANCER_REPO = payload.repo || 'x2tora/antigravity-enhancer';
-  const ENHANCER_CURRENT_VERSION = payload.version || '4.2.1';
+  const ENHANCER_CURRENT_VERSION = payload.version || '4.2.2';
 
   const DEFAULT_PREFS = {
     shortcutCycleLang: 'Alt+Shift+L',
@@ -2250,6 +2250,10 @@
               }
             };
             applySlotEl.appendChild(applyBtn);
+            if (opts && opts.autoApply && !applyBtn.disabled) {
+              opts.autoApply = false;
+              applyBtn.onclick();
+            }
           } else if (info.releasePageUrl) {
             const releaseBtn = document.createElement('button');
             releaseBtn.type = 'button';
@@ -3053,12 +3057,12 @@
           if (e.stopPropagation) e.stopPropagation();
           if (e.preventDefault) e.preventDefault();
         }
-        openEnhancerHubModal('update', { forceOpen: true, autoCheck: true });
+        openEnhancerHubModal('update', { forceOpen: true, autoCheck: false, autoApply: true });
       };
       pill.onkeydown = (e) => {
         if (e && (e.key === 'Enter' || e.key === ' ')) {
           if (e.preventDefault) e.preventDefault();
-          openEnhancerHubModal('update', { forceOpen: true, autoCheck: true });
+          openEnhancerHubModal('update', { forceOpen: true, autoCheck: false, autoApply: true });
         }
       };
     } else {

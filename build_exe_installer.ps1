@@ -1,5 +1,5 @@
 ﻿param(
-    [string]$Version = "4.2.1",
+    [string]$Version = "4.2.2",
     [string]$OutputExe = "",
     [string]$SignCertThumbprint = ""
 )

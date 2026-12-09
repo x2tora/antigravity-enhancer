@@ -219,11 +219,11 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.2.1 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.2.2 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.2.1');
+  assert.strictEqual(manifest.version, '4.2.2');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
   assert.strictEqual(manifest.testedAppVersion, '2.39.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
@@ -1827,4 +1827,10 @@ registerTest(2, 'F28', 'Slash-command menu preserves command names & fuzzy highl
   assert.strictEqual(splitCmdNameEl.textContent, 'planning-and-task-breakdown', 'Highlighted slash command name must not mangle into 플랜ning');
   assert.strictEqual(descHighlightEl.textContent, 'plan', 'Fuzzy-match highlight inside description must not translate mid-word');
   assert.notStrictEqual(descWholeEl.textContent, 'Settings', 'Slash command description text must still translate');
+});
+
+registerTest(1, 'F24', 'Top-bar update pill triggers immediate download & patch (autoApply) without requiring a second click', () => {
+  const src = fs.readFileSync(path.join(ENHANCER_DIR, 'renderer-enhancer.js'), 'utf8');
+  assert.ok(src.includes("openEnhancerHubModal('update', { forceOpen: true, autoCheck: false, autoApply: true })"), 'Update pill click/keydown must pass autoApply: true');
+  assert.ok(src.includes('if (opts && opts.autoApply && !applyBtn.disabled)'), 'Update UI must auto-trigger applyBtn.onclick() when autoApply is set');
 });

@@ -1,102 +1,102 @@
-# Antigravity Enhancer v4.2.1
+# Antigravity Enhancer v4.2.2
 
 ## Changes
-- **Slash Command & Mention Protection**: Excluded slash-command/skill names and fuzzy-search highlight spans from translation while keeping command descriptions translated, preventing broken fragments like `플랜ning`.
+- **One-Click In-App Update & Patch**: Clicking the top-bar update badge now immediately downloads, verifies, applies the patch, and relaunches without requiring an extra confirmation click inside the modal.
 
 <details>
 <summary>한국어</summary>
 
-- **슬래시 명령어·하이라이트 번역 제외**: 슬래시 명령어·스킬 이름 및 검색 하이라이트(`fuzzy-match-highlight`)는 번역 대상에서 제외해 `플랜`·`플랜ning`처럼 깨지는 현상을 방지하고, 명령어 설명 문구만 자연스럽게 번역되도록 수정했습니다.
+- **원클릭 인앱 업데이트·패치 적용**: 상단 바의 업데이트 버튼을 누르면 모달 내에서 다시 클릭할 필요 없이 즉시 다운로드, 무결성 검증, 패치 적용 및 재시작까지 한 번에 진행되도록 개선했습니다.
 
 </details>
 
 <details>
 <summary>日本語</summary>
 
-- **スラッシュコマンド・ハイライトの翻訳除外**: コマンド／スキル名および検索ハイライト部分を翻訳対象外とし、説明文のみ翻訳されるように修正しました。
+- **ワンクリックアプリ内更新＆パッチ適用**: 上部バーの更新ボタンをクリックすると、確認画面での再クリックなしに即座にダウンロード・検証・パッチ適用・再起動が行われるようにしました。
 
 </details>
 
 <details>
 <summary>简体中文</summary>
 
-- **排除斜杠命令与高亮片段翻译**：将斜杠命令/技能名称及模糊搜索高亮片段排除在翻译之外，仅保留命令说明翻译，避免出现单词被拆分翻译的问题。
+- **一键应用内更新与补丁**：点击顶部栏的更新按钮后，无需在弹窗中再次点击，即可立即下载、校验、应用补丁并重启生效。
 
 </details>
 
 <details>
 <summary>繁體中文</summary>
 
-- **排除斜線指令與醒目提示翻譯**：將斜線指令/技能名稱及模糊搜尋醒目提示排除於翻譯之外，僅保留指令說明翻譯，避免單字被拆分翻譯。
+- **一鍵應用程式內更新與修補**：點擊頂部列的更新按鈕後，無需在彈窗中再次點擊，即可立即下載、驗證、套用修補並重新啟動。
 
 </details>
 
 <details>
 <summary>Español</summary>
 
-- **Protección de comandos slash y resaltados**: Se excluyeron los nombres de comandos/habilidades y los fragmentos resaltados de búsqueda de la traducción, manteniendo traducidas solo las descripciones.
+- **Actualización y parcheo en un clic**: Al pulsar el botón de actualización en la barra superior, la descarga, verificación, aplicación del parche y reinicio comienzan de inmediato sin necesidad de otro clic.
 
 </details>
 
 <details>
 <summary>Français</summary>
 
-- **Protection des commandes slash et surbrillances** : Exclusion des noms de commandes/compétences et des fragments surlignés de la traduction tout en conservant la traduction des descriptions.
+- **Mise à jour et correctif en un clic** : Cliquer sur le bouton de mise à jour dans la barre supérieure lance immédiatement le téléchargement, la vérification, l’application du correctif et le redémarrage.
 
 </details>
 
 <details>
 <summary>Deutsch</summary>
 
-- **Schutz für Slash-Befehle & Such-Highlights**: Befehls-/Skill-Namen und hervorgehobene Suchfragmente werden nicht mehr übersetzt, während Beschreibungen weiterhin übersetzt bleiben.
+- **Ein-Klick-In-App-Update & Patch**: Ein Klick auf den Update-Button in der oberen Leiste startet nun sofort Download, Prüfung, Patch-Anwendung und Neustart ohne zweiten Klick.
 
 </details>
 
 <details>
 <summary>Русский</summary>
 
-- **Защита slash-команд и подсветки совпадений**: Названия команд/навыков и подсвеченные фрагменты поиска исключены из перевода, при этом переводы описаний сохранены.
+- **Обновление и патч в один клик**: Нажатие кнопки обновления в верхней панели теперь сразу запускает скачивание, проверку, применение патча и перезапуск без повторного нажатия.
 
 </details>
 
 <details>
 <summary>Português (Brasil)</summary>
 
-- **Proteção de comandos slash e destaques**: Nomes de comandos/habilidades e trechos destacados na busca foram excluídos da tradução, mantendo apenas as descrições traduzidas.
+- **Atualização e patch em um clique**: Clicar no botão de atualização na barra superior agora inicia imediatamente o download, verificação, aplicação do patch e reinicialização.
 
 </details>
 
 <details>
 <summary>Tiếng Việt</summary>
 
-- **Bảo vệ lệnh slash và phần tô sáng**: Loại trừ tên lệnh/kỹ năng và đoạn khớp tìm kiếm khỏi bản dịch trong khi vẫn giữ nguyên bản dịch phần mô tả.
+- **Cập nhật và vá lỗi một chạm**: Nhấn nút cập nhật trên thanh trên cùng sẽ tải xuống, xác minh, áp dụng bản vá và khởi động lại ngay lập tức mà không cần nhấn thêm lần nữa.
 
 </details>
 
 <details>
 <summary>Italiano</summary>
 
-- **Protezione di comandi slash ed evidenziazioni**: Esclusi dalla traduzione i nomi di comandi/skill e i frammenti evidenziati dalla ricerca, mantenendo tradotte le descrizioni.
+- **Aggiornamento e patch in un clic**: Facendo clic sul pulsante di aggiornamento nella barra superiore si avviano subito download, verifica, applicazione della patch e riavvio.
 
 </details>
 
 <details>
 <summary>Bahasa Indonesia</summary>
 
-- **Perlindungan Perintah Slash & Sorotan**: Mengecualikan nama perintah/skill dan sorotan pencarian dari terjemahan sambil tetap menerjemahkan deskripsi perintah.
+- **Pembaruan & Patch Sekali Klik**: Mengklik tombol pembaruan di bilah atas kini langsung mengunduh, memverifikasi, menerapkan patch, dan memulai ulang tanpa klik tambahan.
 
 </details>
 
 <details>
 <summary>Türkçe</summary>
 
-- **Eğik Çizgi Komutu ve Vurgu Koruması**: Komut/beceri adları ve arama vurguları çeviri dışı bırakıldı; yalnızca komut açıklamaları çevrilmeye devam eder.
+- **Tek Tıkla Uygulama İçi Güncelleme ve Yama**: Üst çubuktaki güncelleme düğmesine tıklandığında ek onay gerekmeden indirme, doğrulama, yama uygulama ve yeniden başlatma hemen başlar.
 
 </details>
 
 <details>
 <summary>Polski</summary>
 
-- **Ochrona poleceń slash i podświetleń**: Wykluczono nazwy poleceń/umiejętności oraz podświetlone fragmenty wyszukiwania z tłumaczenia, zachowując tłumaczenie samych opisów.
+- **Aktualizacja i łatanie jednym kliknięciem**: Kliknięcie przycisku aktualizacji na górnym pasku natychmiast rozpoczyna pobieranie, weryfikację, instalację poprawki i ponowne uruchomienie.
 
 </details>
