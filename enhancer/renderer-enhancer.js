@@ -1,5 +1,5 @@
 /**
- * Antigravity Enhancer v4.2.2 - Modular Renderer Enhancer Engine
+ * Antigravity Enhancer v4.3.0 - Modular Renderer Enhancer Engine
  * Features: 15-Language Zero-Restart i18n, Translation Engine 3.0 (Slice + Composite DOM + Glossary),
  *           Quota Intelligence (Sparklines, Burn-Rate ETA & Alerts),
  *           Enhancer Control Center & Custom Shortcuts (x2tora/antigravity-enhancer)
@@ -11,7 +11,7 @@
   const ipc = electron_1 ? electron_1.ipcRenderer : null;
   const payload = (typeof __ENHANCER_PAYLOAD__ !== 'undefined' && __ENHANCER_PAYLOAD__) ? __ENHANCER_PAYLOAD__ : {};
   const ENHANCER_REPO = payload.repo || 'x2tora/antigravity-enhancer';
-  const ENHANCER_CURRENT_VERSION = payload.version || '4.2.2';
+  const ENHANCER_CURRENT_VERSION = payload.version || '4.3.0';
 
   const DEFAULT_PREFS = {
     shortcutCycleLang: 'Alt+Shift+L',
@@ -21,7 +21,8 @@
     quotaResetAlertsEnabled: false,
     collectUntranslated: false,
     showSparklines: true,
-    compactQuotaCard: false
+    compactQuotaCard: false,
+    windowBackdrop: 'mica'
   };
   let userPreferences = { ...DEFAULT_PREFS, ...(payload.preferences && typeof payload.preferences === 'object' ? payload.preferences : {}) };
   let userGlossary = (payload.userGlossary && typeof payload.userGlossary === 'object') ? payload.userGlossary : {};
@@ -1193,6 +1194,83 @@
     } catch (_) {}
   }
 
+  function isWindowsPlatform() {
+    try {
+      const p = (typeof navigator !== 'undefined' && navigator.platform) ? String(navigator.platform).toUpperCase() : '';
+      return p.includes('WIN');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function normalizeBackdropMode(mode) {
+    const m = typeof mode === 'string' ? mode.trim().toLowerCase() : 'mica';
+    return (m === 'none' || m === 'mica' || m === 'tabbed' || m === 'acrylic') ? m : 'mica';
+  }
+
+  function applyWinuiBackdropCss(mode) {
+    if (typeof document === 'undefined') return 'none';
+    const safeMode = isWindowsPlatform() ? normalizeBackdropMode(mode) : 'none';
+    const rootEl = document.documentElement;
+    const existing = document.getElementById('antigravity-winui-backdrop-style');
+
+    if (safeMode === 'none') {
+      if (existing) {
+        if (typeof existing.remove === 'function') existing.remove();
+        else if (existing.parentNode) existing.parentNode.removeChild(existing);
+      }
+      if (rootEl && typeof rootEl.removeAttribute === 'function') rootEl.removeAttribute('data-agy-backdrop');
+      return 'none';
+    }
+
+    if (rootEl && typeof rootEl.setAttribute === 'function') {
+      rootEl.setAttribute('data-agy-backdrop', safeMode);
+    }
+
+    const canvasPct = safeMode === 'acrylic' ? 64 : (safeMode === 'tabbed' ? 74 : 78);
+    const sidebarPct = safeMode === 'acrylic' ? 50 : (safeMode === 'tabbed' ? 58 : 64);
+
+    let styleEl = existing;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'antigravity-winui-backdrop-style';
+      const parent = document.head || document.documentElement;
+      if (parent && typeof parent.appendChild === 'function') parent.appendChild(styleEl);
+    }
+    styleEl.textContent = `
+      html[data-agy-backdrop],
+      html[data-agy-backdrop] body,
+      html[data-agy-backdrop] #root {
+        background: transparent !important;
+        background-color: transparent !important;
+      }
+      html[data-agy-backdrop] .bg-background,
+      html[data-agy-backdrop] [class*="bg-background"] {
+        background-color: color-mix(in srgb, var(--agy-bg, #0B0B0E) ${canvasPct}%, transparent) !important;
+      }
+      html[data-agy-backdrop] aside,
+      html[data-agy-backdrop] [data-testid="conversation-list-sidebar"],
+      html[data-agy-backdrop] .bg-sidebar {
+        background-color: color-mix(in srgb, var(--agy-surface, #111217) ${sidebarPct}%, transparent) !important;
+      }
+      html[data-agy-backdrop] header,
+      html[data-agy-backdrop] [data-testid="app-logo-menu-trigger"] ~ div {
+        background-color: transparent;
+      }
+      html[data-agy-backdrop] .agy-overlay,
+      html[data-agy-backdrop] [role="menu"],
+      html[data-agy-backdrop] [role="dialog"],
+      html[data-agy-backdrop] [data-mention-menu],
+      html[data-agy-backdrop] [data-testid="chat-mention-menu"],
+      html[data-agy-backdrop] #antigravity-enhancer-modal-backdrop > div,
+      html[data-agy-backdrop] #ag-enhancer-control-center-backdrop > div {
+        background-color: color-mix(in srgb, var(--agy-surface, #111217) 92%, transparent) !important;
+        backdrop-filter: blur(18px) saturate(1.15);
+      }
+    `;
+    return safeMode;
+  }
+
   // ---------------------------------------------------------------------------
   // 3. Copy Toast Notification
   // ---------------------------------------------------------------------------
@@ -1779,6 +1857,8 @@
       modalTitle: 'Patch Settings', menuItem: 'Patch Settings...',
       tabs: { general: 'General', translation: 'Translation', quota: 'Quota', shortcuts: 'Shortcuts' },
       ifaceLang: 'Interface Language', ifaceDesc: 'Zero-restart live localization.',
+      backdropTitle: 'Window Translucent Material (Windows 11)', backdropDesc: 'Applies native WinUI 3 Mica or Acrylic translucency.',
+      backdropOff: 'Off', backdropMica: 'Mica', backdropMicaAlt: 'Mica Alt', backdropAcrylic: 'Acrylic',
       hubTitle: 'Patch Updates & Restore', checkUpd: 'Check Updates',
       glossaryTitle: 'Custom Glossary', srcPh: 'Source text', dstPh: 'Target text', add: 'Add',
       exportJson: 'Export JSON', importJson: 'Import JSON', apply: 'Apply',
@@ -1798,6 +1878,8 @@
       modalTitle: '패치 설정', menuItem: '패치 설정...',
       tabs: { general: '일반', translation: '번역 · 용어집', quota: '할당량 · 알림', shortcuts: '단축키 · 진단' },
       ifaceLang: '인터페이스 언어', ifaceDesc: '재시작 없이 즉시 언어를 전환합니다.',
+      backdropTitle: '창 반투명 효과 (Windows 11 WinUI)', backdropDesc: '앱 화면에 WinUI 3 Mica · Acrylic 투명 효과를 적용합니다.',
+      backdropOff: '끄기', backdropMica: 'Mica', backdropMicaAlt: 'Mica Alt', backdropAcrylic: 'Acrylic',
       hubTitle: '패치 업데이트 및 복구', checkUpd: '업데이트 확인',
       glossaryTitle: '커스텀 용어집', srcPh: '원문 (예: Agent)', dstPh: '번역 (예: 에이전트)', add: '추가',
       exportJson: 'JSON 내보내기', importJson: 'JSON 가져오기', apply: '적용',
@@ -1813,19 +1895,19 @@
       cycleKey: '언어 순환 단축키', centerKey: '패치 설정 열기',
       pressKeys: '키 조합 입력 (ESC 취소)...', diagnostics: '시스템 진단', autoRepatch: '자동 재패치'
     },
-    ja: { modalTitle: 'パッチ設定', menuItem: 'パッチ設定...', tabs: { general: '一般', translation: '翻訳・用語集', quota: 'クォータ・通知', shortcuts: 'ショートカット' }, ifaceLang: 'インターフェース言語', ifaceDesc: '再起動なしで即時に言語を切り替えます。', hubTitle: 'パッチ更新と復元', checkUpd: 'アップデート確認', changelogBtn: '変更履歴', changelogTitle: 'アップデート変更履歴', changelogBack: '戻る', glossaryTitle: 'カスタム用語集', add: '追加', exportJson: 'JSON出力', importJson: 'JSON読込', collectUt: '未翻訳テキスト収集 (Opt-in)', utList: '収集済みリスト', copy: 'コピー', clear: 'クリア', sparklines: 'スパークライン表示', compactCard: 'コンパクトカード', lowAlert: '残量低下通知', threshold: 'しきい値', resetAlert: 'リセット通知', clearHist: '72時間履歴を消去', cycleKey: '言語切替キー', centerKey: 'パッチ設定を開く', diagnostics: 'システム診断', autoRepatch: '自動再パッチ' },
-    'zh-CN': { modalTitle: '补丁设置', menuItem: '补丁设置...', tabs: { general: '常规', translation: '翻译・术语表', quota: '配额・通知', shortcuts: '快捷键・诊断' }, ifaceLang: '界面语言', ifaceDesc: '无需重启即可实时切换语言。', hubTitle: '补丁更新与还原', checkUpd: '检查更新', changelogBtn: '更新日志', changelogTitle: '更新日志记录', changelogBack: '返回', glossaryTitle: '自定义术语表', add: '添加', exportJson: '导出 JSON', importJson: '导入 JSON', collectUt: '收集未翻译文本 (可选)', utList: '已收集列表', copy: '复制', clear: '清空', sparklines: '显示趋势线', compactCard: '紧凑配额卡片', lowAlert: '低配额桌面通知', threshold: '阈值', resetAlert: '配额重置通知', clearHist: '清除72小时历史', cycleKey: '切换语言快捷键', centerKey: '打开补丁设置', diagnostics: '系统诊断', autoRepatch: '自动重打补丁' },
-    'zh-TW': { modalTitle: '修補設定', menuItem: '修補設定...', tabs: { general: '一般', translation: '翻譯・詞彙表', quota: '配額・通知', shortcuts: '快捷鍵・診斷' }, ifaceLang: '介面語言', ifaceDesc: '無需重新啟動即可即時切換語言。', hubTitle: '修補更新與還原', checkUpd: '檢查更新', changelogBtn: '變更紀錄', changelogTitle: '更新變更紀錄', changelogBack: '返回', glossaryTitle: '自訂詞彙表', add: '新增', exportJson: '匯出 JSON', importJson: '匯入 JSON', collectUt: '收集未翻譯文字 (選用)', utList: '已收集清單', copy: '複製', clear: '清空', sparklines: '顯示趨勢線', compactCard: '精簡配額卡片', lowAlert: '低配額桌面通知', threshold: '閾值', resetAlert: '配額重設通知', clearHist: '清除72小時歷史', cycleKey: '切換語言快捷鍵', centerKey: '開啟修補設定', diagnostics: '系統診斷', autoRepatch: '自動重打修補' },
-    es: { modalTitle: 'Ajustes del parche', menuItem: 'Ajustes del parche...', tabs: { general: 'General', translation: 'Traducción', quota: 'Cuota', shortcuts: 'Atajos' }, ifaceLang: 'Idioma de interfaz', checkUpd: 'Buscar actualizaciones', changelogBtn: 'Historial', changelogTitle: 'Historial de cambios', changelogBack: 'Volver', add: 'Añadir', copy: 'Copiar', clear: 'Limpiar', diagnostics: 'Diagnóstico' },
-    fr: { modalTitle: 'Paramètres du patch', menuItem: 'Paramètres du patch...', tabs: { general: 'Général', translation: 'Traduction', quota: 'Quota', shortcuts: 'Raccourcis' }, ifaceLang: 'Langue de l’interface', checkUpd: 'Vérifier les mises à jour', changelogBtn: 'Historique', changelogTitle: 'Journal des modifications', changelogBack: 'Retour', add: 'Ajouter', copy: 'Copier', clear: 'Effacer', diagnostics: 'Diagnostic' },
-    de: { modalTitle: 'Patch-Einstellungen', menuItem: 'Patch-Einstellungen...', tabs: { general: 'Allgemein', translation: 'Übersetzung', quota: 'Kontingent', shortcuts: 'Tastenkürzel' }, ifaceLang: 'Oberflächensprache', checkUpd: 'Nach Updates suchen', changelogBtn: 'Änderungen', changelogTitle: 'Änderungsprotokoll', changelogBack: 'Zurück', add: 'Hinzufügen', copy: 'Kopieren', clear: 'Leeren', diagnostics: 'Diagnose' },
-    ru: { modalTitle: 'Настройки патча', menuItem: 'Настройки патча...', tabs: { general: 'Общие', translation: 'Перевод', quota: 'Квота', shortcuts: 'Сочетания' }, ifaceLang: 'Язык интерфейса', checkUpd: 'Проверить обновления', changelogBtn: 'История', changelogTitle: 'История изменений', changelogBack: 'Назад', add: 'Добавить', copy: 'Копировать', clear: 'Очистить', diagnostics: 'Диагностика' },
-    'pt-BR': { modalTitle: 'Configurações do Patch', menuItem: 'Configurações do Patch...', tabs: { general: 'Geral', translation: 'Tradução', quota: 'Cota', shortcuts: 'Atalhos' }, ifaceLang: 'Idioma da interface', ifaceDesc: 'Troca de idioma instantânea sem reiniciar.', checkUpd: 'Verificar atualizações', changelogBtn: 'Alterações', changelogTitle: 'Histórico de alterações', changelogBack: 'Voltar', glossaryTitle: 'Glossário personalizado', add: 'Adicionar', copy: 'Copiar', clear: 'Limpar', diagnostics: 'Diagnóstico' },
-    vi: { modalTitle: 'Cài đặt bản vá', menuItem: 'Cài đặt bản vá...', tabs: { general: 'Chung', translation: 'Dịch thuật', quota: 'Hạn mức', shortcuts: 'Phím tắt' }, ifaceLang: 'Ngôn ngữ giao diện', ifaceDesc: 'Chuyển đổi ngôn ngữ tức thì không cần khởi động lại.', checkUpd: 'Kiểm tra cập nhật', changelogBtn: 'Nhật ký', changelogTitle: 'Nhật ký thay đổi', changelogBack: 'Quay lại', glossaryTitle: 'Từ điển tùy chỉnh', add: 'Thêm', copy: 'Sao chép', clear: 'Xóa', diagnostics: 'Chẩn đoán' },
-    it: { modalTitle: 'Impostazioni patch', menuItem: 'Impostazioni patch...', tabs: { general: 'Generale', translation: 'Traduzione', quota: 'Quota', shortcuts: 'Scorciatoie' }, ifaceLang: 'Lingua interfaccia', ifaceDesc: 'Cambio lingua istantaneo senza riavvio.', checkUpd: 'Controlla aggiornamenti', changelogBtn: 'Modifiche', changelogTitle: 'Registro delle modifiche', changelogBack: 'Indietro', glossaryTitle: 'Glossario personalizzato', add: 'Aggiungi', copy: 'Copia', clear: 'Svuota', diagnostics: 'Diagnostica' },
-    id: { modalTitle: 'Pengaturan Patch', menuItem: 'Pengaturan Patch...', tabs: { general: 'Umum', translation: 'Terjemahan', quota: 'Kuota', shortcuts: 'Pintasan' }, ifaceLang: 'Bahasa Antarmuka', ifaceDesc: 'Ganti bahasa seketika tanpa memulai ulang.', checkUpd: 'Periksa pembaruan', changelogBtn: 'Riwayat', changelogTitle: 'Catatan perubahan', changelogBack: 'Kembali', glossaryTitle: 'Glosarium Kustom', add: 'Tambah', copy: 'Salin', clear: 'Bersihkan', diagnostics: 'Diagnostik' },
-    tr: { modalTitle: 'Yama Ayarları', menuItem: 'Yama Ayarları...', tabs: { general: 'Genel', translation: 'Çeviri', quota: 'Kota', shortcuts: 'Kısayollar' }, ifaceLang: 'Arayüz Dili', ifaceDesc: 'Yeniden başlatmadan anında dil değiştirin.', checkUpd: 'Güncellemeleri denetle', changelogBtn: 'Değişiklikler', changelogTitle: 'Değişiklik Günlüğü', changelogBack: 'Geri', glossaryTitle: 'Özel Sözlük', add: 'Ekle', copy: 'Kopyala', clear: 'Temizle', diagnostics: 'Tanılama' },
-    pl: { modalTitle: 'Ustawienia łatki', menuItem: 'Ustawienia łatki...', tabs: { general: 'Ogólne', translation: 'Tłumaczenie', quota: 'Limit', shortcuts: 'Skróty' }, ifaceLang: 'Język interfejsu', ifaceDesc: 'Natychmiastowa zmiana języka bez restartu.', checkUpd: 'Sprawdź aktualizacje', changelogBtn: 'Historia', changelogTitle: 'Dziennik zmian', changelogBack: 'Wstecz', glossaryTitle: 'Własny słownik', add: 'Dodaj', copy: 'Kopiuj', clear: 'Wyczyść', diagnostics: 'Diagnostyka' }
+    ja: { modalTitle: 'パッチ設定', menuItem: 'パッチ設定...', tabs: { general: '一般', translation: '翻訳・用語集', quota: 'クォータ・通知', shortcuts: 'ショートカット' }, ifaceLang: 'インターフェース言語', ifaceDesc: '再起動なしで即時に言語を切り替えます。', backdropTitle: 'ウィンドウ半透明効果 (Windows 11)', backdropDesc: 'アプリ画面に WinUI 3 の Mica・Acrylic 効果を適用します。', backdropOff: 'オフ', backdropMica: 'Mica', backdropMicaAlt: 'Mica Alt', backdropAcrylic: 'Acrylic', hubTitle: 'パッチ更新と復元', checkUpd: 'アップデート確認', changelogBtn: '変更履歴', changelogTitle: 'アップデート変更履歴', changelogBack: '戻る', glossaryTitle: 'カスタム用語集', add: '追加', exportJson: 'JSON出力', importJson: 'JSON読込', collectUt: '未翻訳テキスト収集 (Opt-in)', utList: '収集済みリスト', copy: 'コピー', clear: 'クリア', sparklines: 'スパークライン表示', compactCard: 'コンパクトカード', lowAlert: '残量低下通知', threshold: 'しきい値', resetAlert: 'リセット通知', clearHist: '72時間履歴を消去', cycleKey: '言語切替キー', centerKey: 'パッチ設定を開く', diagnostics: 'システム診断', autoRepatch: '自動再パッチ' },
+    'zh-CN': { modalTitle: '补丁设置', menuItem: '补丁设置...', tabs: { general: '常规', translation: '翻译・术语表', quota: '配额・通知', shortcuts: '快捷键・诊断' }, ifaceLang: '界面语言', ifaceDesc: '无需重启即可实时切换语言。', backdropTitle: '窗口半透明材质 (Windows 11)', backdropDesc: '为应用窗口启用 WinUI 3 Mica 或 Acrylic 半透明效果。', backdropOff: '关闭', backdropMica: 'Mica', backdropMicaAlt: 'Mica Alt', backdropAcrylic: 'Acrylic', hubTitle: '补丁更新与还原', checkUpd: '检查更新', changelogBtn: '更新日志', changelogTitle: '更新日志记录', changelogBack: '返回', glossaryTitle: '自定义术语表', add: '添加', exportJson: '导出 JSON', importJson: '导入 JSON', collectUt: '收集未翻译文本 (可选)', utList: '已收集列表', copy: '复制', clear: '清空', sparklines: '显示趋势线', compactCard: '紧凑配额卡片', lowAlert: '低配额桌面通知', threshold: '阈值', resetAlert: '配额重置通知', clearHist: '清除72小时历史', cycleKey: '切换语言快捷键', centerKey: '打开补丁设置', diagnostics: '系统诊断', autoRepatch: '自动重打补丁' },
+    'zh-TW': { modalTitle: '修補設定', menuItem: '修補設定...', tabs: { general: '一般', translation: '翻譯・詞彙表', quota: '配額・通知', shortcuts: '快捷鍵・診斷' }, ifaceLang: '介面語言', ifaceDesc: '無需重新啟動即可即時切換語言。', backdropTitle: '視窗半透明材質 (Windows 11)', backdropDesc: '為應用程式視窗套用 WinUI 3 Mica 或 Acrylic 半透明效果。', backdropOff: '關閉', backdropMica: 'Mica', backdropMicaAlt: 'Mica Alt', backdropAcrylic: 'Acrylic', hubTitle: '修補更新與還原', checkUpd: '檢查更新', changelogBtn: '變更紀錄', changelogTitle: '更新變更紀錄', changelogBack: '返回', glossaryTitle: '自訂詞彙表', add: '新增', exportJson: '匯出 JSON', importJson: '匯入 JSON', collectUt: '收集未翻譯文字 (選用)', utList: '已收集清單', copy: '複製', clear: '清空', sparklines: '顯示趨勢線', compactCard: '精簡配額卡片', lowAlert: '低配額桌面通知', threshold: '閾值', resetAlert: '配額重設通知', clearHist: '清除72小時歷史', cycleKey: '切換語言快捷鍵', centerKey: '開啟修補設定', diagnostics: '系統診斷', autoRepatch: '自動重打修補' },
+    es: { modalTitle: 'Ajustes del parche', menuItem: 'Ajustes del parche...', tabs: { general: 'General', translation: 'Traducción', quota: 'Cuota', shortcuts: 'Atajos' }, ifaceLang: 'Idioma de interfaz', backdropTitle: 'Material translúcido (Windows 11)', backdropDesc: 'Aplica transparencia WinUI 3 Mica o Acrylic.', backdropOff: 'Desactivado', checkUpd: 'Buscar actualizaciones', changelogBtn: 'Historial', changelogTitle: 'Historial de cambios', changelogBack: 'Volver', add: 'Añadir', copy: 'Copiar', clear: 'Limpiar', diagnostics: 'Diagnóstico' },
+    fr: { modalTitle: 'Paramètres du patch', menuItem: 'Paramètres du patch...', tabs: { general: 'Général', translation: 'Traduction', quota: 'Quota', shortcuts: 'Raccourcis' }, ifaceLang: 'Langue de l’interface', backdropTitle: 'Matériau translucide (Windows 11)', backdropDesc: 'Applique la translucidité WinUI 3 Mica ou Acrylic.', backdropOff: 'Désactivé', checkUpd: 'Vérifier les mises à jour', changelogBtn: 'Historique', changelogTitle: 'Journal des modifications', changelogBack: 'Retour', add: 'Ajouter', copy: 'Copier', clear: 'Effacer', diagnostics: 'Diagnostic' },
+    de: { modalTitle: 'Patch-Einstellungen', menuItem: 'Patch-Einstellungen...', tabs: { general: 'Allgemein', translation: 'Übersetzung', quota: 'Kontingent', shortcuts: 'Tastenkürzel' }, ifaceLang: 'Oberflächensprache', backdropTitle: 'Transluzentes Fenster (Windows 11)', backdropDesc: 'Aktiviert WinUI 3 Mica- oder Acrylic-Transparenz.', backdropOff: 'Aus', checkUpd: 'Nach Updates suchen', changelogBtn: 'Änderungen', changelogTitle: 'Änderungsprotokoll', changelogBack: 'Zurück', add: 'Hinzufügen', copy: 'Kopieren', clear: 'Leeren', diagnostics: 'Diagnose' },
+    ru: { modalTitle: 'Настройки патча', menuItem: 'Настройки патча...', tabs: { general: 'Общие', translation: 'Перевод', quota: 'Квота', shortcuts: 'Сочетания' }, ifaceLang: 'Язык интерфейса', backdropTitle: 'Полупрозрачность окна (Windows 11)', backdropDesc: 'Применяет эффекты WinUI 3 Mica или Acrylic.', backdropOff: 'Выкл', checkUpd: 'Проверить обновления', changelogBtn: 'История', changelogTitle: 'История изменений', changelogBack: 'Назад', add: 'Добавить', copy: 'Копировать', clear: 'Очистить', diagnostics: 'Диагностика' },
+    'pt-BR': { modalTitle: 'Configurações do Patch', menuItem: 'Configurações do Patch...', tabs: { general: 'Geral', translation: 'Tradução', quota: 'Cota', shortcuts: 'Atalhos' }, ifaceLang: 'Idioma da interface', ifaceDesc: 'Troca de idioma instantânea sem reiniciar.', backdropTitle: 'Fundo translúcido (Windows 11)', backdropDesc: 'Aplica efeito WinUI 3 Mica ou Acrylic na janela.', backdropOff: 'Desligado', checkUpd: 'Verificar atualizações', changelogBtn: 'Alterações', changelogTitle: 'Histórico de alterações', changelogBack: 'Voltar', glossaryTitle: 'Glossário personalizado', add: 'Adicionar', copy: 'Copiar', clear: 'Limpar', diagnostics: 'Diagnóstico' },
+    vi: { modalTitle: 'Cài đặt bản vá', menuItem: 'Cài đặt bản vá...', tabs: { general: 'Chung', translation: 'Dịch thuật', quota: 'Hạn mức', shortcuts: 'Phím tắt' }, ifaceLang: 'Ngôn ngữ giao diện', ifaceDesc: 'Chuyển đổi ngôn ngữ tức thì không cần khởi động lại.', backdropTitle: 'Hiệu ứng trong suốt (Windows 11)', backdropDesc: 'Áp dụng hiệu ứng WinUI 3 Mica hoặc Acrylic cho cửa sổ.', backdropOff: 'Tắt', checkUpd: 'Kiểm tra cập nhật', changelogBtn: 'Nhật ký', changelogTitle: 'Nhật ký thay đổi', changelogBack: 'Quay lại', glossaryTitle: 'Từ điển tùy chỉnh', add: 'Thêm', copy: 'Sao chép', clear: 'Xóa', diagnostics: 'Chẩn đoán' },
+    it: { modalTitle: 'Impostazioni patch', menuItem: 'Impostazioni patch...', tabs: { general: 'Generale', translation: 'Traduzione', quota: 'Quota', shortcuts: 'Scorciatoie' }, ifaceLang: 'Lingua interfaccia', ifaceDesc: 'Cambio lingua istantaneo senza riavvio.', backdropTitle: 'Sfondo traslucido (Windows 11)', backdropDesc: 'Applica trasparenza WinUI 3 Mica o Acrylic alla finestra.', backdropOff: 'Disattivo', checkUpd: 'Controlla aggiornamenti', changelogBtn: 'Modifiche', changelogTitle: 'Registro delle modifiche', changelogBack: 'Indietro', glossaryTitle: 'Glossario personalizzato', add: 'Aggiungi', copy: 'Copia', clear: 'Svuota', diagnostics: 'Diagnostica' },
+    id: { modalTitle: 'Pengaturan Patch', menuItem: 'Pengaturan Patch...', tabs: { general: 'Umum', translation: 'Terjemahan', quota: 'Kuota', shortcuts: 'Pintasan' }, ifaceLang: 'Bahasa Antarmuka', ifaceDesc: 'Ganti bahasa seketika tanpa memulai ulang.', backdropTitle: 'Latar Transparan WinUI (Windows 11)', backdropDesc: 'Menerapkan efek transparan WinUI 3 Mica atau Acrylic.', backdropOff: 'Mati', checkUpd: 'Periksa pembaruan', changelogBtn: 'Riwayat', changelogTitle: 'Catatan perubahan', changelogBack: 'Kembali', glossaryTitle: 'Glosarium Kustom', add: 'Tambah', copy: 'Salin', clear: 'Bersihkan', diagnostics: 'Diagnostik' },
+    tr: { modalTitle: 'Yama Ayarları', menuItem: 'Yama Ayarları...', tabs: { general: 'Genel', translation: 'Çeviri', quota: 'Kota', shortcuts: 'Kısayollar' }, ifaceLang: 'Arayüz Dili', ifaceDesc: 'Yeniden başlatmadan anında dil değiştirin.', backdropTitle: 'Yarı Saydam Pencere (Windows 11)', backdropDesc: 'WinUI 3 Mica veya Acrylic şeffaflık uygular.', backdropOff: 'Kapalı', checkUpd: 'Güncellemeleri denetle', changelogBtn: 'Değişiklikler', changelogTitle: 'Değişiklik Günlüğü', changelogBack: 'Geri', glossaryTitle: 'Özel Sözlük', add: 'Ekle', copy: 'Kopyala', clear: 'Temizle', diagnostics: 'Tanılama' },
+    pl: { modalTitle: 'Ustawienia łatki', menuItem: 'Ustawienia łatki...', tabs: { general: 'Ogólne', translation: 'Tłumaczenie', quota: 'Limit', shortcuts: 'Skróty' }, ifaceLang: 'Język interfejsu', ifaceDesc: 'Natychmiastowa zmiana języka bez restartu.', backdropTitle: 'Półprzezroczyste tło (Windows 11)', backdropDesc: 'Stosuje przezroczystość WinUI 3 Mica lub Acrylic.', backdropOff: 'Wył.', checkUpd: 'Sprawdź aktualizacje', changelogBtn: 'Historia', changelogTitle: 'Dziennik zmian', changelogBack: 'Wstecz', glossaryTitle: 'Własny słownik', add: 'Dodaj', copy: 'Kopiuj', clear: 'Wyczyść', diagnostics: 'Diagnostyka' }
   };
 
   function getControlCenterStrings(lang) {
@@ -2128,6 +2210,17 @@
           const isSel = activeLanguage === l;
           return `<div class="agy-overlay-item" data-cc-lang="${l}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:6px;font-size:12px;cursor:pointer;color:${isSel ? 'var(--agy-fg, #CAD3F5)' : 'var(--agy-fg-secondary, #9DA7C7)'};font-weight:${isSel ? '600' : '400'};"><span>${escapeHtml(labelText)}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--agy-accent, #A0A3F6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:${isSel ? 'block' : 'none'};"><polyline points="20 6 9 17 4 12"></polyline></svg></div>`;
         }).join('');
+        const curBackdrop = normalizeBackdropMode(userPreferences.windowBackdrop || 'mica');
+        const backdropModes = [
+          { id: 'none', label: s.backdropOff },
+          { id: 'mica', label: s.backdropMica },
+          { id: 'tabbed', label: s.backdropMicaAlt },
+          { id: 'acrylic', label: s.backdropAcrylic }
+        ];
+        const backdropBtnsHtml = backdropModes.map(b => {
+          const isActive = curBackdrop === b.id;
+          return `<button type="button" class="ag-cc-backdrop-btn agy-enh-btn" data-backdrop="${b.id}" style="height:26px;padding:0 10px;border-radius:6px;font-size:11.5px;font-weight:${isActive ? '600' : '500'};cursor:pointer;background:${isActive ? 'var(--agy-accent-soft, rgba(160,163,246,0.16))' : 'var(--agy-surface-2, #181A22)'};border:1px solid ${isActive ? 'var(--agy-accent-border, rgba(160,163,246,0.4))' : 'var(--agy-border, rgba(202,211,245,0.1))'};color:${isActive ? 'var(--agy-accent, #A0A3F6)' : 'var(--agy-fg-secondary, #9DA7C7)'};">${escapeHtml(b.label)}</button>`;
+        }).join('');
         bodyEl.innerHTML = `
           <div style="background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.08));border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;overflow:visible;">
             <div>
@@ -2141,6 +2234,13 @@
               </button>
               <div id="ag-cc-lang-menu" class="agy-overlay" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:100010;background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.1));box-shadow:var(--agy-shadow-sm, 0 8px 24px rgba(0,0,0,0.48));border-radius:10px;padding:4px;min-width:190px;max-height:220px;overflow-y:auto;flex-direction:column;gap:2px;">${langMenuItems}</div>
             </div>
+          </div>
+          <div style="background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.08));border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+            <div>
+              <div style="font-size:13px;font-weight:500;color:var(--agy-fg, #CAD3F5);">${escapeHtml(s.backdropTitle)}</div>
+              <div style="font-size:11px;color:var(--agy-fg-muted, #818BA8);margin-top:2px;">${escapeHtml(s.backdropDesc)}</div>
+            </div>
+            <div id="ag-cc-backdrop-group" style="display:flex;flex-wrap:wrap;gap:6px;">${backdropBtnsHtml}</div>
           </div>
           <div style="background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.08));border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -2186,6 +2286,20 @@
             };
           });
         }
+
+        bodyEl.querySelectorAll('.ag-cc-backdrop-btn').forEach(btn => {
+          btn.onclick = () => {
+            const nextMode = normalizeBackdropMode(btn.getAttribute('data-backdrop'));
+            userPreferences.windowBackdrop = nextMode;
+            applyWinuiBackdropCss(nextMode);
+            if (ipc && ipc.invoke) {
+              ipc.invoke('enhancer:set-window-backdrop', nextMode).catch(() => {});
+            } else {
+              persistPreferences({ windowBackdrop: nextMode });
+            }
+            renderTab('general', false);
+          };
+        });
 
         const updateStatusEl = bodyEl.querySelector('#agy-hub-update-status');
         const applySlotEl = bodyEl.querySelector('#agy-hub-apply-slot');
@@ -4183,6 +4297,7 @@
       persistPreferences({ language: activeLanguage });
     }
     initEnhancerThemeSync();
+    applyWinuiBackdropCss(userPreferences.windowBackdrop || 'mica');
     runTranslation();
     setupGsapGlobalInteractions();
     injectMainWorldQuotaWidget();
@@ -4257,7 +4372,8 @@
       matchesShortcut,
       getControlCenterStrings,
       isUntranslatableNoise,
-      syncEnhancerTheme
+      syncEnhancerTheme,
+      applyWinuiBackdropCss
     };
   }
 

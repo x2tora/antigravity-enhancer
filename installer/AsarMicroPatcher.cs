@@ -5,7 +5,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+#if NET8_0_OR_GREATER
+using System.Text.Encodings.Web;
+using System.Text.Json;
+#else
 using System.Web.Script.Serialization;
+#endif
 
 namespace AntigravityEnhancer
 {
@@ -24,6 +29,51 @@ namespace AntigravityEnhancer
             "try{const _eb=require('electron').ipcRenderer.sendSync('enhancer:get-bootstrap-sync');if(_eb&&!_eb.disabled&&_eb.code){(new Function('require','__ENHANCER_PAYLOAD__',_eb.code))(require,_eb);}}catch(_e){}\n" +
             PreloadEnd;
 
+#if NET8_0_OR_GREATER
+        private static object ConvertJsonElement(JsonElement el)
+        {
+            switch (el.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    var d = new Dictionary<string, object>();
+                    foreach (var p in el.EnumerateObject()) d[p.Name] = ConvertJsonElement(p.Value);
+                    return d;
+                case JsonValueKind.Array:
+                    var list = new List<object>();
+                    foreach (var item in el.EnumerateArray()) list.Add(ConvertJsonElement(item));
+                    return list.ToArray();
+                case JsonValueKind.String:
+                    return el.GetString();
+                case JsonValueKind.Number:
+                    if (el.TryGetInt32(out int i32)) return i32;
+                    if (el.TryGetInt64(out long i64)) return i64;
+                    return el.GetDouble();
+                case JsonValueKind.True:
+                    return true;
+                case JsonValueKind.False:
+                    return false;
+                default:
+                    return null;
+            }
+        }
+
+        private static Dictionary<string, object> DeserializeJsonDict(string json)
+        {
+            using (var doc = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 256 }))
+            {
+                return ConvertJsonElement(doc.RootElement) as Dictionary<string, object>;
+            }
+        }
+
+        private static string SerializeJsonDict(Dictionary<string, object> obj)
+        {
+            return JsonSerializer.Serialize(obj, new JsonSerializerOptions
+            {
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                MaxDepth = 256
+            });
+        }
+#else
         private static JavaScriptSerializer CreateSerializer()
         {
             var js = new JavaScriptSerializer();
@@ -31,6 +81,17 @@ namespace AntigravityEnhancer
             js.RecursionLimit = 256;
             return js;
         }
+
+        private static Dictionary<string, object> DeserializeJsonDict(string json)
+        {
+            return CreateSerializer().DeserializeObject(json) as Dictionary<string, object>;
+        }
+
+        private static string SerializeJsonDict(Dictionary<string, object> obj)
+        {
+            return CreateSerializer().Serialize(obj);
+        }
+#endif
 
         private static uint ReadUInt32LE(byte[] buf, int offset)
         {
@@ -62,7 +123,7 @@ namespace AntigravityEnhancer
                 throw new InvalidDataException("Invalid ASAR v4 payload boundary.");
 
             string json = Encoding.UTF8.GetString(asarBytes, 16, (int)i3);
-            var obj = CreateSerializer().DeserializeObject(json) as Dictionary<string, object>;
+            var obj = DeserializeJsonDict(json);
             if (obj == null || !obj.ContainsKey("files"))
                 throw new InvalidDataException("Invalid ASAR v4 header JSON structure.");
 
@@ -220,7 +281,7 @@ namespace AntigravityEnhancer
             };
 
             var nextHeader = collect(headerObj, "");
-            string jsonStr = CreateSerializer().Serialize(nextHeader);
+            string jsonStr = SerializeJsonDict(nextHeader);
             byte[] jsonBytes = Encoding.UTF8.GetBytes(jsonStr);
             int paddedJsonLen = (jsonBytes.Length + 3) & ~3;
             byte[] headerBuf = new byte[16 + paddedJsonLen];

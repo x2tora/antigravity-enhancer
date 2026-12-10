@@ -1,102 +1,117 @@
-# Antigravity Enhancer v4.2.2
+# Antigravity Enhancer v4.3.0
 
 ## Changes
-- **One-Click In-App Update & Patch**: Clicking the top-bar update badge now immediately downloads, verifies, applies the patch, and relaunches without requiring an extra confirmation click inside the modal.
+- **Native WinUI 3 Installer**: Replaced the legacy installer UI with a native Windows 11 WinUI 3 (Windows App SDK / Fluent 2 / Mica) desktop setup experience.
+- **WinUI Translucent App Window**: Added Windows 11 Mica, Mica Alt, and Acrylic translucent window backdrop support (default `Mica`) for Antigravity Enhanced, switchable live in Control Center.
 
 <details>
 <summary>한국어</summary>
 
-- **원클릭 인앱 업데이트·패치 적용**: 상단 바의 업데이트 버튼을 누르면 모달 내에서 다시 클릭할 필요 없이 즉시 다운로드, 무결성 검증, 패치 적용 및 재시작까지 한 번에 진행되도록 개선했습니다.
+- **정식 WinUI 3 인스톨러 전면 개편**: 기존 설치 프로그램 UI를 Windows 11 네이티브 WinUI 3 (Windows App SDK · Fluent 2 · Mica) 디자인으로 전면 교체했습니다.
+- **앱 화면 WinUI 반투명(Mica/Acrylic) 적용**: Antigravity Enhanced 창에 Windows 11 Mica·Mica Alt·Acrylic 반투명 효과를 적용했으며, 제어 센터에서 재시작 없이 즉시 전환/해제할 수 있습니다. (기본값: Mica)
 
 </details>
 
 <details>
 <summary>日本語</summary>
 
-- **ワンクリックアプリ内更新＆パッチ適用**: 上部バーの更新ボタンをクリックすると、確認画面での再クリックなしに即座にダウンロード・検証・パッチ適用・再起動が行われるようにしました。
+- **ネイティブ WinUI 3 インストーラーへ刷新**: インストーラーの UI を Windows 11 向けの純正 WinUI 3（Windows App SDK・Fluent 2・Mica）デザインへ全面刷新しました。
+- **アプリ画面への WinUI 半透明効果**: Antigravity Enhanced ウィンドウに Windows 11 の Mica／Mica Alt／Acrylic 効果を追加し、コントロールセンターから即座に切り替えられます。
 
 </details>
 
 <details>
 <summary>简体中文</summary>
 
-- **一键应用内更新与补丁**：点击顶部栏的更新按钮后，无需在弹窗中再次点击，即可立即下载、校验、应用补丁并重启生效。
+- **全新原生 WinUI 3 安装程序**：将安装程序界面全面升级为 Windows 11 原生 WinUI 3（Windows App SDK / Fluent 2 / Mica）设计。
+- **应用窗口 WinUI 半透明效果**：为 Antigravity Enhanced 窗口新增 Windows 11 Mica、Mica Alt 与 Acrylic 半透明材质（默认 Mica），可在控制中心实时切换。
 
 </details>
 
 <details>
 <summary>繁體中文</summary>
 
-- **一鍵應用程式內更新與修補**：點擊頂部列的更新按鈕後，無需在彈窗中再次點擊，即可立即下載、驗證、套用修補並重新啟動。
+- **全新原生 WinUI 3 安裝程式**：將安裝程式介面全面升級為 Windows 11 原生 WinUI 3（Windows App SDK / Fluent 2 / Mica）設計。
+- **應用程式視窗 WinUI 半透明效果**：為 Antigravity Enhanced 視窗新增 Windows 11 Mica、Mica Alt 與 Acrylic 半透明材質（預設 Mica），可於控制中心即時切換。
 
 </details>
 
 <details>
 <summary>Español</summary>
 
-- **Actualización y parcheo en un clic**: Al pulsar el botón de actualización en la barra superior, la descarga, verificación, aplicación del parche y reinicio comienzan de inmediato sin necesidad de otro clic.
+- **Instalador nativo WinUI 3**: Se renovó por completo el instalador con WinUI 3 nativo de Windows 11 (Windows App SDK, Fluent 2 y Mica).
+- **Ventana translúcida WinUI**: Se añadió soporte de fondo translúcido Mica, Mica Alt y Acrylic (Mica por defecto) para Antigravity Enhanced desde el Centro de Control.
 
 </details>
 
 <details>
 <summary>Français</summary>
 
-- **Mise à jour et correctif en un clic** : Cliquer sur le bouton de mise à jour dans la barre supérieure lance immédiatement le téléchargement, la vérification, l’application du correctif et le redémarrage.
+- **Installateur natif WinUI 3** : L’interface d’installation a été entièrement refondue avec WinUI 3 natif pour Windows 11 (Windows App SDK, Fluent 2 et Mica).
+- **Fenêtre translucide WinUI** : Prise en charge des matériaux translucides Mica, Mica Alt et Acrylic (Mica par défaut), modifiables à chaud dans le Centre de contrôle.
 
 </details>
 
 <details>
 <summary>Deutsch</summary>
 
-- **Ein-Klick-In-App-Update & Patch**: Ein Klick auf den Update-Button in der oberen Leiste startet nun sofort Download, Prüfung, Patch-Anwendung und Neustart ohne zweiten Klick.
+- **Nativer WinUI 3-Installer**: Der Installer wurde vollständig auf natives Windows 11 WinUI 3 (Windows App SDK, Fluent 2, Mica) umgestellt.
+- **Transluzentes App-Fenster**: Unterstützung für Windows 11 Mica, Mica Alt und Acrylic (Standard: Mica) hinzugefügt, live im Control Center umschaltbar.
 
 </details>
 
 <details>
 <summary>Русский</summary>
 
-- **Обновление и патч в один клик**: Нажатие кнопки обновления в верхней панели теперь сразу запускает скачивание, проверку, применение патча и перезапуск без повторного нажатия.
+- **Нативный установщик WinUI 3**: Интерфейс установщика полностью переработан на базе нативного Windows 11 WinUI 3 (Windows App SDK, Fluent 2 и Mica).
+- **Полупрозрачное окно WinUI**: Добавлена поддержка эффектов Mica, Mica Alt и Acrylic (по умолчанию Mica) с мгновенным переключением в Центре управления.
 
 </details>
 
 <details>
 <summary>Português (Brasil)</summary>
 
-- **Atualização e patch em um clique**: Clicar no botão de atualização na barra superior agora inicia imediatamente o download, verificação, aplicação do patch e reinicialização.
+- **Instalador nativo WinUI 3**: O instalador foi totalmente reformulado com WinUI 3 nativo do Windows 11 (Windows App SDK, Fluent 2 e Mica).
+- **Janela translúcida WinUI**: Adicionado suporte a fundos Mica, Mica Alt e Acrylic (padrão Mica), alternáveis em tempo real na Central de Controle.
 
 </details>
 
 <details>
 <summary>Tiếng Việt</summary>
 
-- **Cập nhật và vá lỗi một chạm**: Nhấn nút cập nhật trên thanh trên cùng sẽ tải xuống, xác minh, áp dụng bản vá và khởi động lại ngay lập tức mà không cần nhấn thêm lần nữa.
+- **Trình cài đặt WinUI 3 gốc**: Làm mới toàn bộ trình cài đặt sang thiết kế WinUI 3 gốc của Windows 11 (Windows App SDK, Fluent 2, Mica).
+- **Hiệu ứng cửa sổ WinUI trong suốt**: Hỗ trợ vật liệu Mica, Mica Alt và Acrylic (mặc định Mica), chuyển đổi trực tiếp trong Trung tâm điều khiển.
 
 </details>
 
 <details>
 <summary>Italiano</summary>
 
-- **Aggiornamento e patch in un clic**: Facendo clic sul pulsante di aggiornamento nella barra superiore si avviano subito download, verifica, applicazione della patch e riavvio.
+- **Installer nativo WinUI 3**: Interfaccia di installazione completamente rinnovata con WinUI 3 nativo per Windows 11 (Windows App SDK, Fluent 2 e Mica).
+- **Finestra traslucida WinUI**: Aggiunto il supporto per sfondi Mica, Mica Alt e Acrylic (predefinito Mica), attivabili dal Centro di controllo.
 
 </details>
 
 <details>
 <summary>Bahasa Indonesia</summary>
 
-- **Pembaruan & Patch Sekali Klik**: Mengklik tombol pembaruan di bilah atas kini langsung mengunduh, memverifikasi, menerapkan patch, dan memulai ulang tanpa klik tambahan.
+- **Pemasang WinUI 3 Asli**: Pemasang diperbarui sepenuhnya ke desain WinUI 3 asli Windows 11 (Windows App SDK, Fluent 2, Mica).
+- **Jendela Aplikasi Transparan WinUI**: Menambahkan dukungan latar Mica, Mica Alt, dan Acrylic (bawaan Mica) yang dapat diubah langsung di Pusat Kontrol.
 
 </details>
 
 <details>
 <summary>Türkçe</summary>
 
-- **Tek Tıkla Uygulama İçi Güncelleme ve Yama**: Üst çubuktaki güncelleme düğmesine tıklandığında ek onay gerekmeden indirme, doğrulama, yama uygulama ve yeniden başlatma hemen başlar.
+- **Yerel WinUI 3 Yükleyicisi**: Kurulum arayüzü tamamen Windows 11 yerel WinUI 3 (Windows App SDK, Fluent 2 ve Mica) tasarımına geçirildi.
+- **Yarı Saydam WinUI Uygulama Penceresi**: Kontrol Merkezi üzerinden anında değiştirilebilen Mica, Mica Alt ve Acrylic efektleri (varsayılan Mica) eklendi.
 
 </details>
 
 <details>
 <summary>Polski</summary>
 
-- **Aktualizacja i łatanie jednym kliknięciem**: Kliknięcie przycisku aktualizacji na górnym pasku natychmiast rozpoczyna pobieranie, weryfikację, instalację poprawki i ponowne uruchomienie.
+- **Natywny instalator WinUI 3**: Instalator został całkowicie przeprojektowany z wykorzystaniem natywnego WinUI 3 dla Windows 11 (Windows App SDK, Fluent 2 i Mica).
+- **Półprzezroczyste okno WinUI**: Dodano obsługę materiałów Mica, Mica Alt i Acrylic (domyślnie Mica) z przełączaniem na żywo w Centrum sterowania.
 
 </details>

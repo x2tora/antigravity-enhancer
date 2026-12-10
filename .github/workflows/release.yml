@@ -24,6 +24,11 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
       - name: Verify enhancer manifest and E2E suite (pre-build)
         shell: pwsh
         run: |

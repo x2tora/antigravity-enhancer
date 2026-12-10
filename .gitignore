@@ -18,3 +18,6 @@ PROJECT.md
 TEST_*.md
 .tmp*
 tmp*
+installer/winui/bin/
+installer/winui/obj/
+installer/winui/Payloads/

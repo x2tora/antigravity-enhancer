@@ -219,11 +219,11 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.2.2 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.3.0 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.2.2');
+  assert.strictEqual(manifest.version, '4.3.0');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
   assert.strictEqual(manifest.testedAppVersion, '2.39.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
@@ -793,7 +793,7 @@ registerTest(2, 'F25', 'mainWorldQuotaLogic sniffs CSRF token, handles direct & 
   assert.ok(Array.isArray(cached.groups), 'Updated quota must persist to localStorage cache');
 });
 
-registerTest(1, 'F25', 'build_exe_installer.ps1 uses safe build hygiene, #0B0B0E/#CAD3F5/#A0A3F6 palette & emits verified artifacts', () => {
+registerTest(1, 'F25', 'build_exe_installer.ps1 builds genuine WinUI 3 installer safely & emits verified artifacts', () => {
   const ps1Path = path.join(ROOT_DIR, 'build_exe_installer.ps1');
   const astRes = parsePowerShellAst(ps1Path);
   assert.strictEqual(astRes.ok, true, 'PowerShell AST error: ' + (astRes.errors || []).join('; '));
@@ -806,7 +806,20 @@ registerTest(1, 'F25', 'build_exe_installer.ps1 uses safe build hygiene, #0B0B0E
   assert.ok(!ps1Src.includes('New-SelfSignedCertificate'), 'Must NOT generate bogus self-signed certificates');
   assert.ok(!ps1Src.includes('ProcessWindowStyle.Hidden'), 'Must NOT launch subprocesses with ProcessWindowStyle.Hidden');
   assert.ok(ps1Src.includes('/win32manifest:'), 'Must embed Windows UAC app.manifest via /win32manifest');
-  assert.ok(ps1Src.includes('#0B0B0E') && ps1Src.includes('#CAD3F5') && ps1Src.includes('#A0A3F6'), 'Installer WPF UI must apply strict #0B0B0E / #CAD3F5 / #A0A3F6 palette');
+  assert.ok(ps1Src.includes('AntigravityEnhancerSetup.csproj'), 'build_exe_installer.ps1 must publish WinUI 3 project');
+
+  const winuiDir = path.join(INSTALLER_DIR, 'winui');
+  assert.ok(fs.existsSync(path.join(winuiDir, 'AntigravityEnhancerSetup.csproj')), 'WinUI 3 csproj must exist');
+  assert.ok(fs.existsSync(path.join(winuiDir, 'MainWindow.xaml')), 'WinUI 3 MainWindow.xaml must exist');
+  assert.ok(fs.existsSync(path.join(winuiDir, 'MainWindow.xaml.cs')), 'WinUI 3 MainWindow.xaml.cs must exist');
+  assert.ok(fs.existsSync(path.join(winuiDir, 'InstallerI18n.cs')), 'WinUI 3 InstallerI18n.cs must exist');
+  assert.ok(fs.existsSync(path.join(winuiDir, 'InstallService.cs')), 'WinUI 3 InstallService.cs must exist');
+
+  const csprojSrc = fs.readFileSync(path.join(winuiDir, 'AntigravityEnhancerSetup.csproj'), 'utf8');
+  assert.ok(csprojSrc.includes('Microsoft.WindowsAppSDK') && csprojSrc.includes('<UseWinUI>true</UseWinUI>'), 'Installer project must target genuine WinUI 3 + WindowsAppSDK');
+
+  const xamlSrc = fs.readFileSync(path.join(winuiDir, 'MainWindow.xaml'), 'utf8');
+  assert.ok(xamlSrc.includes('<MicaBackdrop') && xamlSrc.includes('BackdropComboBox'), 'MainWindow.xaml must configure native WinUI MicaBackdrop & Backdrop selector');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
   assert.strictEqual(pkg.name, 'antigravity-enhancer', 'Root package.json must identify project as antigravity-enhancer');
@@ -825,10 +838,6 @@ registerTest(1, 'F25', 'build_exe_installer.ps1 uses safe build hygiene, #0B0B0E
   assert.ok(!fs.existsSync(path.join(INSTALLER_DIR, 'Launcher.cs')), 'Launcher.cs must be removed');
   assert.ok(!fs.existsSync(path.join(ROOT_DIR, 'AntigravityEnhancerLauncher.exe')), 'AntigravityEnhancerLauncher.exe must not be built');
   assert.ok(!ps1Src.includes('AntigravityEnhancerLauncher'), 'build_exe_installer.ps1 must not reference AntigravityEnhancerLauncher');
-  assert.ok(ps1Src.includes('UniformRadius = new CornerRadius(8)'), 'Installer must enforce unified 8px inner CornerRadius');
-  assert.ok(ps1Src.includes('clipHost.Clip = new RectangleGeometry'), 'Installer must mask interior to prevent caption button hover overflow');
-  assert.ok(ps1Src.includes('RunWindowEntrance') && ps1Src.includes('CloseWithAnimation'), 'Installer must include launch and exit animations');
-  assert.ok(ps1Src.includes('TransitionToStep2') && !ps1Src.includes('pnlCountdown'), 'Installer must use 2-step flow with immediate automatic restart');
 
   const mainSrc = fs.readFileSync(path.join(ENHANCER_DIR, 'main-enhancer.js'), 'utf8');
   assert.ok(!mainSrc.includes('AntigravityEnhancerLauncher'), 'main-enhancer.js must not reference AntigravityEnhancerLauncher');
@@ -957,19 +966,12 @@ registerTest(4, 'F25', 'Installer OS language auto-detection (15 languages + Eng
   const liveAsar = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Antigravity', 'resources', 'app.asar');
   if (!fs.existsSync(csc)) return;
 
-  const ps1Src = fs.readFileSync(path.join(ROOT_DIR, 'build_exe_installer.ps1'), 'utf8');
-  const match = ps1Src.match(/\$csSource = @'\r?\n([\s\S]*?)\r?\n'@/);
-  assert.ok(match, 'Must extract WPF C# source from build_exe_installer.ps1');
+  const winuiI18nPath = path.join(INSTALLER_DIR, 'winui', 'InstallerI18n.cs');
+  assert.ok(fs.existsSync(winuiI18nPath), 'WinUI InstallerI18n.cs must exist');
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-installer-i18n-t4-'));
   try {
-    const installerCsPath = path.join(tmpDir, 'InstallerWPF.cs');
-    // Rename App.Main out so test harness can define entry point cleanly
-    const modifiedCs = match[1]
-      .replace(/__ASM_VERSION__/g, '4.1.0')
-      .replace(/__ENHANCER_VERSION__/g, '4.1.0')
-      .replace('public static void Main()', 'public static void MainWpfDisabled()');
-    fs.writeFileSync(installerCsPath, '\uFEFF' + modifiedCs, 'utf8');
+    const installerCsPath = winuiI18nPath;
 
     const probeCsPath = path.join(tmpDir, 'Probe.cs');
     const probeCode = `
@@ -1018,7 +1020,7 @@ public static class ProbeMain
         if (args.Length >= 2 && args[0] == "--check-changelog")
         {
             string md = System.IO.File.ReadAllText(args[1], System.Text.Encoding.UTF8);
-            var parsed = MainWindow.ParseLatestChangelogMarkdown(md);
+            var parsed = InstallerI18n.ParseLatestChangelogMarkdown(md);
             foreach (string lang in InstallerI18n.SupportedLanguages)
             {
                 if (!parsed.ContainsKey(lang) || parsed[lang].Count == 0)
@@ -1045,10 +1047,7 @@ public static class ProbeMain
     execFileSync(csc, [
       '/nologo', '/target:exe', '/optimize+', '/platform:x64', '/codepage:65001',
       `/out:${probeExe}`,
-      '/lib:C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.50319\\WPF',
-      '/r:System.dll', '/r:System.Web.Extensions.dll', '/r:System.Xaml.dll',
-      '/r:System.Windows.Forms.dll', '/r:WindowsBase.dll', '/r:PresentationCore.dll',
-      '/r:PresentationFramework.dll',
+      '/r:System.dll', '/r:System.Web.Extensions.dll',
       path.join(INSTALLER_DIR, 'AsarMicroPatcher.cs'),
       installerCsPath,
       probeCsPath
@@ -1833,4 +1832,54 @@ registerTest(1, 'F24', 'Top-bar update pill triggers immediate download & patch 
   const src = fs.readFileSync(path.join(ENHANCER_DIR, 'renderer-enhancer.js'), 'utf8');
   assert.ok(src.includes("openEnhancerHubModal('update', { forceOpen: true, autoCheck: false, autoApply: true })"), 'Update pill click/keydown must pass autoApply: true');
   assert.ok(src.includes('if (opts && opts.autoApply && !applyBtn.disabled)'), 'Update UI must auto-trigger applyBtn.onclick() when autoApply is set');
+});
+
+registerTest(1, 'F28', 'WinUI translucent backdrop applies Mica/Acrylic in main-enhancer and CSS transparency in renderer-enhancer', () => {
+  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('mica'), 'mica');
+  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('tabbed'), 'tabbed');
+  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('acrylic'), 'acrylic');
+  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('none'), 'none');
+  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('invalid'), 'mica');
+
+  if (process.platform === 'win32') {
+    const calls = [];
+    const hubChild = {
+      webContents: { getURL: () => 'https://127.0.0.1:12345/' },
+      setBackgroundColor: (c) => calls.push({ target: 'hub', bg: c })
+    };
+    const extChild = {
+      webContents: { getURL: () => 'https://example.com/' },
+      setBackgroundColor: (c) => calls.push({ target: 'ext', bg: c })
+    };
+    const fakeWin = {
+      isDestroyed: () => false,
+      setBackgroundColor: (c) => calls.push({ target: 'win', bg: c }),
+      setBackgroundMaterial: (m) => calls.push({ target: 'win', mat: m }),
+      contentView: {
+        setBackgroundColor: (c) => calls.push({ target: 'cv', bg: c }),
+        children: [hubChild, extChild]
+      }
+    };
+    assert.strictEqual(mainEnhancer.applyWindowBackdrop(fakeWin, 'mica'), true);
+    assert.ok(calls.some(c => c.target === 'win' && c.mat === 'mica'), 'Must apply Win11 Mica material');
+    assert.ok(calls.some(c => c.target === 'win' && c.bg === '#00000000'), 'Must make window background transparent');
+    assert.ok(calls.some(c => c.target === 'hub' && c.bg === '#00000000'), 'Must make local Hub WebContentsView transparent');
+    assert.ok(!calls.some(c => c.target === 'ext'), 'Must NOT alter external browser tab background');
+
+    assert.strictEqual(mainEnhancer.applyWindowBackdrop(fakeWin, 'none'), true);
+    assert.ok(calls.some(c => c.target === 'win' && c.mat === 'none'), 'Must reset material on none');
+  }
+
+  const { window, document } = createRendererHarness('ko');
+  const hooks = window.__agEnhancerTestHooks;
+  assert.ok(hooks && typeof hooks.applyWinuiBackdropCss === 'function', 'Renderer must expose applyWinuiBackdropCss hook');
+  if (process.platform === 'win32') {
+    assert.strictEqual(hooks.applyWinuiBackdropCss('acrylic'), 'acrylic');
+    assert.strictEqual(document.documentElement.getAttribute('data-agy-backdrop'), 'acrylic');
+    const styleEl = document.getElementById('antigravity-winui-backdrop-style');
+    assert.ok(styleEl && styleEl.textContent.includes('color-mix'), 'Must inject translucent color-mix WinUI CSS');
+
+    assert.strictEqual(hooks.applyWinuiBackdropCss('none'), 'none');
+    assert.strictEqual(document.getElementById('antigravity-winui-backdrop-style'), null, 'Must remove WinUI backdrop style when set to none');
+  }
 });
