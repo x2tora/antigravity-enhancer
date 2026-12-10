@@ -147,32 +147,51 @@ function isLocalHubViewUrl(url) {
   return url.startsWith('https://127.0.0.1') || url.startsWith('http://127.0.0.1');
 }
 
+function wrapSetBackgroundColor(target) {
+  if (!target || typeof target.setBackgroundColor !== 'function') return;
+  if (!target.__agOrigSetBg) {
+    target.__agOrigSetBg = target.setBackgroundColor.bind(target);
+    target.setBackgroundColor = function (color) {
+      if (typeof color === 'string' && color !== '#00000000' && color.toLowerCase() !== 'transparent') {
+        target.__agLastHostBg = color;
+      }
+      return target.__agOrigSetBg(target.__agForceTransparent ? '#00000000' : color);
+    };
+  }
+}
+
 function applyWindowBackdrop(win, mode) {
   if (process.platform !== 'win32' || !win) return false;
   try {
     if (typeof win.isDestroyed === 'function' && win.isDestroyed()) return false;
     const safeMode = normalizeWindowBackdrop(mode);
-    if (safeMode === 'none') {
+    const forceTransparent = (safeMode !== 'none');
+
+    wrapSetBackgroundColor(win);
+    win.__agForceTransparent = forceTransparent;
+
+    if (!forceTransparent) {
       if (typeof win.setBackgroundMaterial === 'function') {
         try { win.setBackgroundMaterial('none'); } catch (_) {}
       }
-      if (typeof win.setBackgroundColor === 'function') {
-        try { win.setBackgroundColor('#0B0B0E'); } catch (_) {}
+      if (typeof win.__agOrigSetBg === 'function') {
+        try { win.__agOrigSetBg(win.__agLastHostBg || '#0B0B0E'); } catch (_) {}
       }
-      return true;
-    }
-
-    if (typeof win.setBackgroundColor === 'function') {
-      try { win.setBackgroundColor('#00000000'); } catch (_) {}
-    }
-    if (typeof win.setBackgroundMaterial === 'function') {
-      try { win.setBackgroundMaterial(safeMode); } catch (_) {}
+    } else {
+      if (typeof win.__agOrigSetBg === 'function') {
+        try { win.__agOrigSetBg('#00000000'); } catch (_) {}
+      }
+      if (typeof win.setBackgroundMaterial === 'function') {
+        try { win.setBackgroundMaterial(safeMode); } catch (_) {}
+      }
     }
 
     const contentView = win.contentView;
     if (contentView) {
-      if (typeof contentView.setBackgroundColor === 'function') {
-        try { contentView.setBackgroundColor('#00000000'); } catch (_) {}
+      wrapSetBackgroundColor(contentView);
+      contentView.__agForceTransparent = forceTransparent;
+      if (typeof contentView.__agOrigSetBg === 'function') {
+        try { contentView.__agOrigSetBg(forceTransparent ? '#00000000' : (contentView.__agLastHostBg || '#0B0B0E')); } catch (_) {}
       }
       const children = Array.isArray(contentView.children) ? contentView.children : [];
       for (const child of children) {
@@ -181,8 +200,23 @@ function applyWindowBackdrop(win, mode) {
           const viewUrl = (child.webContents && typeof child.webContents.getURL === 'function')
             ? (child.webContents.getURL() || '')
             : '';
-          if (isLocalHubViewUrl(viewUrl) && typeof child.setBackgroundColor === 'function') {
-            child.setBackgroundColor('#00000000');
+          const isCurtain = viewUrl.startsWith('data:');
+          const isHubOrClip = !child.webContents || isLocalHubViewUrl(viewUrl);
+          if (!isCurtain && !isHubOrClip) continue;
+
+          wrapSetBackgroundColor(child);
+          child.__agForceTransparent = forceTransparent;
+          if (typeof child.__agOrigSetBg === 'function') {
+            child.__agOrigSetBg(forceTransparent ? '#00000000' : (child.__agLastHostBg || '#0B0B0E'));
+          }
+          if (isCurtain && typeof child.setVisible === 'function') {
+            if (forceTransparent) {
+              child.__agHiddenForBackdrop = true;
+              child.setVisible(false);
+            } else if (child.__agHiddenForBackdrop) {
+              child.__agHiddenForBackdrop = false;
+              child.setVisible(true);
+            }
           }
         } catch (_) {}
       }
@@ -231,23 +265,27 @@ function installWindowBackdropManager() {
       win.once('ready-to-show', () => applyWindowBackdrop(win, getActiveMode()));
     }
     if (win && win.webContents && typeof win.webContents.on === 'function') {
+      win.webContents.on('dom-ready', () => applyWindowBackdrop(win, getActiveMode()));
       win.webContents.on('did-finish-load', () => applyWindowBackdrop(win, getActiveMode()));
     }
   });
 
   el.app.on('web-contents-created', (_event, wc) => {
     if (!wc || typeof wc.on !== 'function') return;
-    wc.on('did-finish-load', () => {
+    const syncLocal = () => {
       try {
         const url = (typeof wc.getURL === 'function' ? wc.getURL() : '') || '';
-        if (url.startsWith('https://127.0.0.1') || url.startsWith('http://127.0.0.1')) {
+        if (url.startsWith('https://127.0.0.1') || url.startsWith('http://127.0.0.1') || url.startsWith('data:')) {
           applyBackdropToAllWindows(getActiveMode());
         }
       } catch (_) {}
-    });
+    };
+    wc.on('dom-ready', syncLocal);
+    wc.on('did-finish-load', syncLocal);
   });
 
   setTimeout(() => { applyBackdropToAllWindows(getActiveMode()); }, 300);
+  setTimeout(() => { applyBackdropToAllWindows(getActiveMode()); }, 1200);
   return true;
 }
 

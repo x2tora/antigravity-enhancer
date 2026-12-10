@@ -1843,9 +1843,15 @@ registerTest(1, 'F28', 'WinUI translucent backdrop applies Mica/Acrylic in main-
 
   if (process.platform === 'win32') {
     const calls = [];
+    let curtainVisible = true;
     const hubChild = {
       webContents: { getURL: () => 'https://127.0.0.1:12345/' },
       setBackgroundColor: (c) => calls.push({ target: 'hub', bg: c })
+    };
+    const curtainChild = {
+      webContents: { getURL: () => 'data:text/html,curtain' },
+      setBackgroundColor: (c) => calls.push({ target: 'curtain', bg: c }),
+      setVisible: (v) => { curtainVisible = v; calls.push({ target: 'curtain', visible: v }); }
     };
     const extChild = {
       webContents: { getURL: () => 'https://example.com/' },
@@ -1857,17 +1863,24 @@ registerTest(1, 'F28', 'WinUI translucent backdrop applies Mica/Acrylic in main-
       setBackgroundMaterial: (m) => calls.push({ target: 'win', mat: m }),
       contentView: {
         setBackgroundColor: (c) => calls.push({ target: 'cv', bg: c }),
-        children: [hubChild, extChild]
+        children: [curtainChild, hubChild, extChild]
       }
     };
     assert.strictEqual(mainEnhancer.applyWindowBackdrop(fakeWin, 'mica'), true);
     assert.ok(calls.some(c => c.target === 'win' && c.mat === 'mica'), 'Must apply Win11 Mica material');
     assert.ok(calls.some(c => c.target === 'win' && c.bg === '#00000000'), 'Must make window background transparent');
     assert.ok(calls.some(c => c.target === 'hub' && c.bg === '#00000000'), 'Must make local Hub WebContentsView transparent');
+    assert.strictEqual(curtainVisible, false, 'Must hide opaque data:text/html curtainView behind Hub');
     assert.ok(!calls.some(c => c.target === 'ext'), 'Must NOT alter external browser tab background');
+
+    // Host theme sync trying to paint an opaque color while Mica is active must be kept transparent
+    calls.length = 0;
+    fakeWin.setBackgroundColor('#181818');
+    assert.ok(calls.some(c => c.target === 'win' && c.bg === '#00000000'), 'Must intercept host setBackgroundColor calls while backdrop is active');
 
     assert.strictEqual(mainEnhancer.applyWindowBackdrop(fakeWin, 'none'), true);
     assert.ok(calls.some(c => c.target === 'win' && c.mat === 'none'), 'Must reset material on none');
+    assert.strictEqual(curtainVisible, true, 'Must restore curtainView visibility when backdrop set to none');
   }
 
   const { window, document } = createRendererHarness('ko');
@@ -1877,7 +1890,19 @@ registerTest(1, 'F28', 'WinUI translucent backdrop applies Mica/Acrylic in main-
     assert.strictEqual(hooks.applyWinuiBackdropCss('acrylic'), 'acrylic');
     assert.strictEqual(document.documentElement.getAttribute('data-agy-backdrop'), 'acrylic');
     const styleEl = document.getElementById('antigravity-winui-backdrop-style');
-    assert.ok(styleEl && styleEl.textContent.includes('color-mix'), 'Must inject translucent color-mix WinUI CSS');
+    assert.ok(
+      styleEl &&
+      styleEl.textContent.includes('color-mix') &&
+      styleEl.textContent.includes('--shell-canvas') &&
+      styleEl.textContent.includes('.agy-inset-shell') &&
+      styleEl.textContent.includes('[data-main-content-body]') &&
+      styleEl.textContent.includes('[data-tiling-pane]:not(:has([data-main-content-body]))') &&
+      styleEl.textContent.includes('[data-radix-popper-content-wrapper]') &&
+      styleEl.textContent.includes('linear-gradient(to top') &&
+      styleEl.textContent.includes('--color-background') &&
+      styleEl.textContent.includes('--color-sidebar'),
+      'Must inject translucent color-mix, --shell-canvas, sheet/pane & Tailwind variable WinUI CSS'
+    );
 
     assert.strictEqual(hooks.applyWinuiBackdropCss('none'), 'none');
     assert.strictEqual(document.getElementById('antigravity-winui-backdrop-style'), null, 'Must remove WinUI backdrop style when set to none');

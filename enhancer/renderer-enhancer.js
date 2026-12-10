@@ -1227,8 +1227,7 @@
       rootEl.setAttribute('data-agy-backdrop', safeMode);
     }
 
-    const canvasPct = safeMode === 'acrylic' ? 64 : (safeMode === 'tabbed' ? 74 : 78);
-    const sidebarPct = safeMode === 'acrylic' ? 50 : (safeMode === 'tabbed' ? 58 : 64);
+    const canvasPct = safeMode === 'acrylic' ? 22 : (safeMode === 'tabbed' ? 26 : 32);
 
     let styleEl = existing;
     if (!styleEl) {
@@ -1239,27 +1238,59 @@
     }
     styleEl.textContent = `
       html[data-agy-backdrop],
+      html.dark[data-agy-backdrop],
+      html[data-agy-backdrop] .agy-shell,
+      html[data-agy-backdrop] .agy-inset-shell,
+      html.dark[data-agy-backdrop] .agy-shell,
+      html.dark[data-agy-backdrop] .agy-inset-shell,
+      html[data-agy-backdrop] body[data-agy-theme] .agy-shell,
+      html[data-agy-backdrop] body[data-agy-theme] .agy-inset-shell {
+        --shell-canvas: transparent !important;
+        --shell: transparent !important;
+        --color-sidebar: transparent !important;
+        --color-background: color-mix(in srgb, var(--agy-bg, #0B0B0E) ${canvasPct}%, transparent) !important;
+      }
+      html[data-agy-backdrop],
       html[data-agy-backdrop] body,
-      html[data-agy-backdrop] #root {
+      html[data-agy-backdrop] #root,
+      html[data-agy-backdrop] .agy-shell,
+      html[data-agy-backdrop] .agy-inset-shell,
+      html[data-agy-backdrop] body[data-agy-theme] .agy-shell,
+      html[data-agy-backdrop] [class*="shell-canvas"],
+      html[data-agy-backdrop] aside,
+      html[data-agy-backdrop] [data-testid="conversation-list-sidebar"],
+      html[data-agy-backdrop] .bg-sidebar,
+      html[data-agy-backdrop] header,
+      html[data-agy-backdrop] [data-testid="app-logo-menu-trigger"] ~ div,
+      html[data-agy-backdrop] .agy-sheet[data-sheet-inset] {
         background: transparent !important;
         background-color: transparent !important;
       }
-      html[data-agy-backdrop] .bg-background,
-      html[data-agy-backdrop] [class*="bg-background"] {
+      html[data-agy-backdrop] .agy-sheet[data-sheet-inset] [data-main-content-body],
+      html[data-agy-backdrop] .agy-inset-shell [data-side-panel-body],
+      html[data-agy-backdrop] [data-tiling-pane]:not(:has([data-main-content-body])),
+      html[data-agy-backdrop] .agy-sheet:not([data-sheet-inset]) {
         background-color: color-mix(in srgb, var(--agy-bg, #0B0B0E) ${canvasPct}%, transparent) !important;
+        background-image: none !important;
       }
-      html[data-agy-backdrop] aside,
-      html[data-agy-backdrop] [data-testid="conversation-list-sidebar"],
-      html[data-agy-backdrop] .bg-sidebar {
-        background-color: color-mix(in srgb, var(--agy-surface, #111217) ${sidebarPct}%, transparent) !important;
+      html[data-agy-backdrop] [data-tiling-pane]:has([data-main-content-body]) {
+        background-color: transparent !important;
+        background-image: none !important;
       }
-      html[data-agy-backdrop] header,
-      html[data-agy-backdrop] [data-testid="app-logo-menu-trigger"] ~ div {
-        background-color: transparent;
+      html[data-agy-backdrop] [data-main-content-body] .bg-background:not(.agy-overlay):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([role="tooltip"]):not([data-mention-menu]):not([data-testid="chat-mention-menu"]),
+      html[data-agy-backdrop] [data-side-panel-body] .bg-background:not(.agy-overlay):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([role="tooltip"]):not([data-mention-menu]):not([data-testid="chat-mention-menu"]),
+      html[data-agy-backdrop] [data-tiling-pane] .bg-background:not(.agy-overlay):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([role="tooltip"]):not([data-mention-menu]):not([data-testid="chat-mention-menu"]) {
+        background-color: transparent !important;
+      }
+      html[data-agy-backdrop] .pointer-events-none[style*="linear-gradient(to top"][style*="--background"] {
+        background: transparent !important;
+        background-image: none !important;
       }
       html[data-agy-backdrop] .agy-overlay,
       html[data-agy-backdrop] [role="menu"],
       html[data-agy-backdrop] [role="dialog"],
+      html[data-agy-backdrop] [role="listbox"],
+      html[data-agy-backdrop] [data-radix-popper-content-wrapper] > *,
       html[data-agy-backdrop] [data-mention-menu],
       html[data-agy-backdrop] [data-testid="chat-mention-menu"],
       html[data-agy-backdrop] #antigravity-enhancer-modal-backdrop > div,
