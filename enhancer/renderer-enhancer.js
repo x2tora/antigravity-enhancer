@@ -1,5 +1,5 @@
 /**
- * Antigravity Enhancer v4.3.0 - Modular Renderer Enhancer Engine
+ * Antigravity Enhancer v4.4.0 - Modular Renderer Enhancer Engine
  * Features: 15-Language Zero-Restart i18n, Translation Engine 3.0 (Slice + Composite DOM + Glossary),
  *           Quota Intelligence (Sparklines, Burn-Rate ETA & Alerts),
  *           Enhancer Control Center & Custom Shortcuts (x2tora/antigravity-enhancer)
@@ -11,7 +11,7 @@
   const ipc = electron_1 ? electron_1.ipcRenderer : null;
   const payload = (typeof __ENHANCER_PAYLOAD__ !== 'undefined' && __ENHANCER_PAYLOAD__) ? __ENHANCER_PAYLOAD__ : {};
   const ENHANCER_REPO = payload.repo || 'x2tora/antigravity-enhancer';
-  const ENHANCER_CURRENT_VERSION = payload.version || '4.3.0';
+  const ENHANCER_CURRENT_VERSION = payload.version || '4.4.0';
 
   const DEFAULT_PREFS = {
     shortcutCycleLang: 'Alt+Shift+L',
@@ -21,8 +21,7 @@
     quotaResetAlertsEnabled: false,
     collectUntranslated: false,
     showSparklines: true,
-    compactQuotaCard: false,
-    windowBackdrop: 'mica'
+    compactQuotaCard: false
   };
   let userPreferences = { ...DEFAULT_PREFS, ...(payload.preferences && typeof payload.preferences === 'object' ? payload.preferences : {}) };
   let userGlossary = (payload.userGlossary && typeof payload.userGlossary === 'object') ? payload.userGlossary : {};
@@ -1194,114 +1193,6 @@
     } catch (_) {}
   }
 
-  function isWindowsPlatform() {
-    try {
-      const p = (typeof navigator !== 'undefined' && navigator.platform) ? String(navigator.platform).toUpperCase() : '';
-      return p.includes('WIN');
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function normalizeBackdropMode(mode) {
-    const m = typeof mode === 'string' ? mode.trim().toLowerCase() : 'mica';
-    return (m === 'none' || m === 'mica' || m === 'tabbed' || m === 'acrylic') ? m : 'mica';
-  }
-
-  function applyWinuiBackdropCss(mode) {
-    if (typeof document === 'undefined') return 'none';
-    const safeMode = isWindowsPlatform() ? normalizeBackdropMode(mode) : 'none';
-    const rootEl = document.documentElement;
-    const existing = document.getElementById('antigravity-winui-backdrop-style');
-
-    if (safeMode === 'none') {
-      if (existing) {
-        if (typeof existing.remove === 'function') existing.remove();
-        else if (existing.parentNode) existing.parentNode.removeChild(existing);
-      }
-      if (rootEl && typeof rootEl.removeAttribute === 'function') rootEl.removeAttribute('data-agy-backdrop');
-      return 'none';
-    }
-
-    if (rootEl && typeof rootEl.setAttribute === 'function') {
-      rootEl.setAttribute('data-agy-backdrop', safeMode);
-    }
-
-    const canvasPct = safeMode === 'acrylic' ? 22 : (safeMode === 'tabbed' ? 26 : 32);
-
-    let styleEl = existing;
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'antigravity-winui-backdrop-style';
-      const parent = document.head || document.documentElement;
-      if (parent && typeof parent.appendChild === 'function') parent.appendChild(styleEl);
-    }
-    styleEl.textContent = `
-      html[data-agy-backdrop],
-      html.dark[data-agy-backdrop],
-      html[data-agy-backdrop] .agy-shell,
-      html[data-agy-backdrop] .agy-inset-shell,
-      html.dark[data-agy-backdrop] .agy-shell,
-      html.dark[data-agy-backdrop] .agy-inset-shell,
-      html[data-agy-backdrop] body[data-agy-theme] .agy-shell,
-      html[data-agy-backdrop] body[data-agy-theme] .agy-inset-shell {
-        --shell-canvas: transparent !important;
-        --shell: transparent !important;
-        --color-sidebar: transparent !important;
-        --color-background: color-mix(in srgb, var(--agy-bg, #0B0B0E) ${canvasPct}%, transparent) !important;
-      }
-      html[data-agy-backdrop],
-      html[data-agy-backdrop] body,
-      html[data-agy-backdrop] #root,
-      html[data-agy-backdrop] .agy-shell,
-      html[data-agy-backdrop] .agy-inset-shell,
-      html[data-agy-backdrop] body[data-agy-theme] .agy-shell,
-      html[data-agy-backdrop] [class*="shell-canvas"],
-      html[data-agy-backdrop] aside,
-      html[data-agy-backdrop] [data-testid="conversation-list-sidebar"],
-      html[data-agy-backdrop] .bg-sidebar,
-      html[data-agy-backdrop] header,
-      html[data-agy-backdrop] [data-testid="app-logo-menu-trigger"] ~ div,
-      html[data-agy-backdrop] .agy-sheet[data-sheet-inset] {
-        background: transparent !important;
-        background-color: transparent !important;
-      }
-      html[data-agy-backdrop] .agy-sheet[data-sheet-inset] [data-main-content-body],
-      html[data-agy-backdrop] .agy-inset-shell [data-side-panel-body],
-      html[data-agy-backdrop] [data-tiling-pane]:not(:has([data-main-content-body])),
-      html[data-agy-backdrop] .agy-sheet:not([data-sheet-inset]) {
-        background-color: color-mix(in srgb, var(--agy-bg, #0B0B0E) ${canvasPct}%, transparent) !important;
-        background-image: none !important;
-      }
-      html[data-agy-backdrop] [data-tiling-pane]:has([data-main-content-body]) {
-        background-color: transparent !important;
-        background-image: none !important;
-      }
-      html[data-agy-backdrop] [data-main-content-body] .bg-background:not(.agy-overlay):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([role="tooltip"]):not([data-mention-menu]):not([data-testid="chat-mention-menu"]),
-      html[data-agy-backdrop] [data-side-panel-body] .bg-background:not(.agy-overlay):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([role="tooltip"]):not([data-mention-menu]):not([data-testid="chat-mention-menu"]),
-      html[data-agy-backdrop] [data-tiling-pane] .bg-background:not(.agy-overlay):not([role="menu"]):not([role="dialog"]):not([role="listbox"]):not([role="tooltip"]):not([data-mention-menu]):not([data-testid="chat-mention-menu"]) {
-        background-color: transparent !important;
-      }
-      html[data-agy-backdrop] .pointer-events-none[style*="linear-gradient(to top"][style*="--background"] {
-        background: transparent !important;
-        background-image: none !important;
-      }
-      html[data-agy-backdrop] .agy-overlay,
-      html[data-agy-backdrop] [role="menu"],
-      html[data-agy-backdrop] [role="dialog"],
-      html[data-agy-backdrop] [role="listbox"],
-      html[data-agy-backdrop] [data-radix-popper-content-wrapper] > *,
-      html[data-agy-backdrop] [data-mention-menu],
-      html[data-agy-backdrop] [data-testid="chat-mention-menu"],
-      html[data-agy-backdrop] #antigravity-enhancer-modal-backdrop > div,
-      html[data-agy-backdrop] #ag-enhancer-control-center-backdrop > div {
-        background-color: color-mix(in srgb, var(--agy-surface, #111217) 92%, transparent) !important;
-        backdrop-filter: blur(18px) saturate(1.15);
-      }
-    `;
-    return safeMode;
-  }
-
   // ---------------------------------------------------------------------------
   // 3. Copy Toast Notification
   // ---------------------------------------------------------------------------
@@ -2241,17 +2132,6 @@
           const isSel = activeLanguage === l;
           return `<div class="agy-overlay-item" data-cc-lang="${l}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:6px;font-size:12px;cursor:pointer;color:${isSel ? 'var(--agy-fg, #CAD3F5)' : 'var(--agy-fg-secondary, #9DA7C7)'};font-weight:${isSel ? '600' : '400'};"><span>${escapeHtml(labelText)}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--agy-accent, #A0A3F6)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:${isSel ? 'block' : 'none'};"><polyline points="20 6 9 17 4 12"></polyline></svg></div>`;
         }).join('');
-        const curBackdrop = normalizeBackdropMode(userPreferences.windowBackdrop || 'mica');
-        const backdropModes = [
-          { id: 'none', label: s.backdropOff },
-          { id: 'mica', label: s.backdropMica },
-          { id: 'tabbed', label: s.backdropMicaAlt },
-          { id: 'acrylic', label: s.backdropAcrylic }
-        ];
-        const backdropBtnsHtml = backdropModes.map(b => {
-          const isActive = curBackdrop === b.id;
-          return `<button type="button" class="ag-cc-backdrop-btn agy-enh-btn" data-backdrop="${b.id}" style="height:26px;padding:0 10px;border-radius:6px;font-size:11.5px;font-weight:${isActive ? '600' : '500'};cursor:pointer;background:${isActive ? 'var(--agy-accent-soft, rgba(160,163,246,0.16))' : 'var(--agy-surface-2, #181A22)'};border:1px solid ${isActive ? 'var(--agy-accent-border, rgba(160,163,246,0.4))' : 'var(--agy-border, rgba(202,211,245,0.1))'};color:${isActive ? 'var(--agy-accent, #A0A3F6)' : 'var(--agy-fg-secondary, #9DA7C7)'};">${escapeHtml(b.label)}</button>`;
-        }).join('');
         bodyEl.innerHTML = `
           <div style="background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.08));border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;overflow:visible;">
             <div>
@@ -2265,13 +2145,6 @@
               </button>
               <div id="ag-cc-lang-menu" class="agy-overlay" style="display:none;position:absolute;right:0;top:calc(100% + 4px);z-index:100010;background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.1));box-shadow:var(--agy-shadow-sm, 0 8px 24px rgba(0,0,0,0.48));border-radius:10px;padding:4px;min-width:190px;max-height:220px;overflow-y:auto;flex-direction:column;gap:2px;">${langMenuItems}</div>
             </div>
-          </div>
-          <div style="background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.08));border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
-            <div>
-              <div style="font-size:13px;font-weight:500;color:var(--agy-fg, #CAD3F5);">${escapeHtml(s.backdropTitle)}</div>
-              <div style="font-size:11px;color:var(--agy-fg-muted, #818BA8);margin-top:2px;">${escapeHtml(s.backdropDesc)}</div>
-            </div>
-            <div id="ag-cc-backdrop-group" style="display:flex;flex-wrap:wrap;gap:6px;">${backdropBtnsHtml}</div>
           </div>
           <div style="background:var(--agy-surface, #111217);border:1px solid var(--agy-border, rgba(202,211,245,0.08));border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -2317,20 +2190,6 @@
             };
           });
         }
-
-        bodyEl.querySelectorAll('.ag-cc-backdrop-btn').forEach(btn => {
-          btn.onclick = () => {
-            const nextMode = normalizeBackdropMode(btn.getAttribute('data-backdrop'));
-            userPreferences.windowBackdrop = nextMode;
-            applyWinuiBackdropCss(nextMode);
-            if (ipc && ipc.invoke) {
-              ipc.invoke('enhancer:set-window-backdrop', nextMode).catch(() => {});
-            } else {
-              persistPreferences({ windowBackdrop: nextMode });
-            }
-            renderTab('general', false);
-          };
-        });
 
         const updateStatusEl = bodyEl.querySelector('#agy-hub-update-status');
         const applySlotEl = bodyEl.querySelector('#agy-hub-apply-slot');
@@ -4328,7 +4187,6 @@
       persistPreferences({ language: activeLanguage });
     }
     initEnhancerThemeSync();
-    applyWinuiBackdropCss(userPreferences.windowBackdrop || 'mica');
     runTranslation();
     setupGsapGlobalInteractions();
     injectMainWorldQuotaWidget();
@@ -4403,8 +4261,7 @@
       matchesShortcut,
       getControlCenterStrings,
       isUntranslatableNoise,
-      syncEnhancerTheme,
-      applyWinuiBackdropCss
+      syncEnhancerTheme
     };
   }
 

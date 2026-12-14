@@ -18,7 +18,6 @@ namespace AntigravityEnhancer
     public sealed partial class MainWindow : Window
     {
         private string _uiLang = InstallerI18n.DetectLanguage();
-        private string _backdropMode = "mica";
         private string _appDir = "";
         private string _exePath = "";
         private string _asarPath = "";
@@ -102,34 +101,6 @@ namespace AntigravityEnhancer
                 if (code == _uiLang) selectedLangIdx = i;
             }
             LangComboBox.SelectedIndex = selectedLangIdx;
-
-            RefreshBackdropComboItems();
-        }
-
-        private void RefreshBackdropComboItems()
-        {
-            bool prevInit = _isInitializing;
-            _isInitializing = true;
-            BackdropComboBox.Items.Clear();
-            var modes = new (string Id, string Key)[]
-            {
-                ("mica", "BackdropMica"),
-                ("tabbed", "BackdropMicaAlt"),
-                ("acrylic", "BackdropAcrylic"),
-                ("none", "BackdropOff")
-            };
-            int selIdx = 0;
-            for (int i = 0; i < modes.Length; i++)
-            {
-                BackdropComboBox.Items.Add(new ComboBoxItem
-                {
-                    Tag = modes[i].Id,
-                    Content = T(modes[i].Key)
-                });
-                if (modes[i].Id == _backdropMode) selIdx = i;
-            }
-            BackdropComboBox.SelectedIndex = selIdx;
-            _isInitializing = prevInit;
         }
 
         private string T(string key) => InstallerI18n.Get(_uiLang, key);
@@ -140,7 +111,6 @@ namespace AntigravityEnhancer
             HeroSubtitleText.Text = T("HeroSubtitle");
             PathLabelText.Text = T("PathLabel");
             BrowseButton.Content = T("BtnBrowse");
-            BackdropLabelText.Text = T("BackdropLabel");
             Feature1Text.Text = T("Feature1");
             Feature2Text.Text = T("Feature2");
             Feature3Text.Text = T("Feature3");
@@ -149,7 +119,6 @@ namespace AntigravityEnhancer
             InstallButton.Content = T("BtnInstall");
             LogTitleText.Text = T("LogTitle");
             BackButton.Content = T("BtnBack");
-            RefreshBackdropComboItems();
             ValidatePathState();
         }
 
@@ -192,15 +161,6 @@ namespace AntigravityEnhancer
             {
                 _uiLang = code;
                 ApplyLocalizedTexts();
-            }
-        }
-
-        private void BackdropComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (_isInitializing) return;
-            if (BackdropComboBox.SelectedItem is ComboBoxItem item && item.Tag is string mode)
-            {
-                _backdropMode = mode;
             }
         }
 
@@ -298,7 +258,6 @@ namespace AntigravityEnhancer
                 string exePath = _exePath;
                 string asarPath = _asarPath;
                 string lang = _uiLang;
-                string backdrop = _backdropMode;
 
                 void Report(int pct, string msg)
                 {
@@ -317,7 +276,7 @@ namespace AntigravityEnhancer
                 await Task.Run(() =>
                 {
                     if (isRestore) InstallService.Restore(asarPath, Report, T);
-                    else InstallService.Install(appDir, asarPath, lang, backdrop, Report, T);
+                    else InstallService.Install(appDir, asarPath, lang, Report, T);
                 });
 
                 AppendLog(T("LogLaunching"), false);

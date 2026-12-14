@@ -219,13 +219,13 @@ function createRendererHarness(initialLang = 'ko', seedDomFn = null, payloadOver
 // ============================================================================
 // F22: Modular Enhancer & Manifest Integrity
 // ============================================================================
-registerTest(1, 'F22', 'manifest.json v4.3.0 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
+registerTest(1, 'F22', 'manifest.json v4.4.0 points to x2tora/antigravity-enhancer & matches SHA-256 digests', () => {
   const manifestPath = path.join(ENHANCER_DIR, 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'enhancer/manifest.json missing');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  assert.strictEqual(manifest.version, '4.3.0');
+  assert.strictEqual(manifest.version, '4.4.0');
   assert.strictEqual(manifest.repo, 'x2tora/antigravity-enhancer');
-  assert.strictEqual(manifest.testedAppVersion, '2.39.0');
+  assert.strictEqual(manifest.testedAppVersion, '2.40.0');
   assert.ok(manifest.releaseNotesI18n && typeof manifest.releaseNotesI18n === 'object', 'manifest.json must include releaseNotesI18n');
   for (const l of ['en', 'ko', 'ja', 'zh-CN', 'zh-TW', 'es', 'fr', 'de', 'ru', 'pt-BR', 'vi', 'it', 'id', 'tr', 'pl']) {
     assert.ok(typeof manifest.releaseNotesI18n[l] === 'string' && manifest.releaseNotesI18n[l].length > 10, `Missing manifest releaseNotesI18n for ${l}`);
@@ -819,7 +819,7 @@ registerTest(1, 'F25', 'build_exe_installer.ps1 builds genuine WinUI 3 installer
   assert.ok(csprojSrc.includes('Microsoft.WindowsAppSDK') && csprojSrc.includes('<UseWinUI>true</UseWinUI>'), 'Installer project must target genuine WinUI 3 + WindowsAppSDK');
 
   const xamlSrc = fs.readFileSync(path.join(winuiDir, 'MainWindow.xaml'), 'utf8');
-  assert.ok(xamlSrc.includes('<MicaBackdrop') && xamlSrc.includes('BackdropComboBox'), 'MainWindow.xaml must configure native WinUI MicaBackdrop & Backdrop selector');
+  assert.ok(xamlSrc.includes('<MicaBackdrop') && !xamlSrc.includes('BackdropComboBox'), 'MainWindow.xaml must keep native WinUI MicaBackdrop without app BackdropComboBox');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
   assert.strictEqual(pkg.name, 'antigravity-enhancer', 'Root package.json must identify project as antigravity-enhancer');
@@ -1834,77 +1834,21 @@ registerTest(1, 'F24', 'Top-bar update pill triggers immediate download & patch 
   assert.ok(src.includes('if (opts && opts.autoApply && !applyBtn.disabled)'), 'Update UI must auto-trigger applyBtn.onclick() when autoApply is set');
 });
 
-registerTest(1, 'F28', 'WinUI translucent backdrop applies Mica/Acrylic in main-enhancer and CSS transparency in renderer-enhancer', () => {
-  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('mica'), 'mica');
-  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('tabbed'), 'tabbed');
-  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('acrylic'), 'acrylic');
-  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('none'), 'none');
-  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop('invalid'), 'mica');
+registerTest(1, 'F28', 'WinUI Mica installer backdrop stays intact while app-window WinUI backdrop feature is removed', () => {
+  assert.strictEqual(mainEnhancer.normalizeWindowBackdrop, undefined, 'main-enhancer must not expose normalizeWindowBackdrop');
+  assert.strictEqual(mainEnhancer.applyWindowBackdrop, undefined, 'main-enhancer must not expose applyWindowBackdrop');
+  assert.strictEqual(mainEnhancer.DEFAULT_PREFERENCES.windowBackdrop, undefined, 'DEFAULT_PREFERENCES must not define windowBackdrop');
 
-  if (process.platform === 'win32') {
-    const calls = [];
-    let curtainVisible = true;
-    const hubChild = {
-      webContents: { getURL: () => 'https://127.0.0.1:12345/' },
-      setBackgroundColor: (c) => calls.push({ target: 'hub', bg: c })
-    };
-    const curtainChild = {
-      webContents: { getURL: () => 'data:text/html,curtain' },
-      setBackgroundColor: (c) => calls.push({ target: 'curtain', bg: c }),
-      setVisible: (v) => { curtainVisible = v; calls.push({ target: 'curtain', visible: v }); }
-    };
-    const extChild = {
-      webContents: { getURL: () => 'https://example.com/' },
-      setBackgroundColor: (c) => calls.push({ target: 'ext', bg: c })
-    };
-    const fakeWin = {
-      isDestroyed: () => false,
-      setBackgroundColor: (c) => calls.push({ target: 'win', bg: c }),
-      setBackgroundMaterial: (m) => calls.push({ target: 'win', mat: m }),
-      contentView: {
-        setBackgroundColor: (c) => calls.push({ target: 'cv', bg: c }),
-        children: [curtainChild, hubChild, extChild]
-      }
-    };
-    assert.strictEqual(mainEnhancer.applyWindowBackdrop(fakeWin, 'mica'), true);
-    assert.ok(calls.some(c => c.target === 'win' && c.mat === 'mica'), 'Must apply Win11 Mica material');
-    assert.ok(calls.some(c => c.target === 'win' && c.bg === '#00000000'), 'Must make window background transparent');
-    assert.ok(calls.some(c => c.target === 'hub' && c.bg === '#00000000'), 'Must make local Hub WebContentsView transparent');
-    assert.strictEqual(curtainVisible, false, 'Must hide opaque data:text/html curtainView behind Hub');
-    assert.ok(!calls.some(c => c.target === 'ext'), 'Must NOT alter external browser tab background');
+  const mainSrc = fs.readFileSync(path.join(ENHANCER_DIR, 'main-enhancer.js'), 'utf8');
+  assert.ok(!mainSrc.includes('setBackgroundMaterial'), 'main-enhancer must not call setBackgroundMaterial on Antigravity app windows');
+  assert.ok(!mainSrc.includes('enhancer:set-window-backdrop'), 'main-enhancer must not register enhancer:set-window-backdrop IPC handler');
 
-    // Host theme sync trying to paint an opaque color while Mica is active must be kept transparent
-    calls.length = 0;
-    fakeWin.setBackgroundColor('#181818');
-    assert.ok(calls.some(c => c.target === 'win' && c.bg === '#00000000'), 'Must intercept host setBackgroundColor calls while backdrop is active');
-
-    assert.strictEqual(mainEnhancer.applyWindowBackdrop(fakeWin, 'none'), true);
-    assert.ok(calls.some(c => c.target === 'win' && c.mat === 'none'), 'Must reset material on none');
-    assert.strictEqual(curtainVisible, true, 'Must restore curtainView visibility when backdrop set to none');
-  }
-
-  const { window, document } = createRendererHarness('ko');
+  const { document, window } = createRendererHarness('ko');
   const hooks = window.__agEnhancerTestHooks;
-  assert.ok(hooks && typeof hooks.applyWinuiBackdropCss === 'function', 'Renderer must expose applyWinuiBackdropCss hook');
-  if (process.platform === 'win32') {
-    assert.strictEqual(hooks.applyWinuiBackdropCss('acrylic'), 'acrylic');
-    assert.strictEqual(document.documentElement.getAttribute('data-agy-backdrop'), 'acrylic');
-    const styleEl = document.getElementById('antigravity-winui-backdrop-style');
-    assert.ok(
-      styleEl &&
-      styleEl.textContent.includes('color-mix') &&
-      styleEl.textContent.includes('--shell-canvas') &&
-      styleEl.textContent.includes('.agy-inset-shell') &&
-      styleEl.textContent.includes('[data-main-content-body]') &&
-      styleEl.textContent.includes('[data-tiling-pane]:not(:has([data-main-content-body]))') &&
-      styleEl.textContent.includes('[data-radix-popper-content-wrapper]') &&
-      styleEl.textContent.includes('linear-gradient(to top') &&
-      styleEl.textContent.includes('--color-background') &&
-      styleEl.textContent.includes('--color-sidebar'),
-      'Must inject translucent color-mix, --shell-canvas, sheet/pane & Tailwind variable WinUI CSS'
-    );
+  assert.strictEqual(hooks && hooks.applyWinuiBackdropCss, undefined, 'Renderer must not expose applyWinuiBackdropCss hook');
+  assert.strictEqual(document.getElementById('antigravity-winui-backdrop-style'), null, 'Renderer must not inject WinUI backdrop style');
+  assert.strictEqual(document.documentElement.getAttribute('data-agy-backdrop'), null, 'Renderer must not set data-agy-backdrop attribute');
 
-    assert.strictEqual(hooks.applyWinuiBackdropCss('none'), 'none');
-    assert.strictEqual(document.getElementById('antigravity-winui-backdrop-style'), null, 'Must remove WinUI backdrop style when set to none');
-  }
+  const xamlSrc = fs.readFileSync(path.join(INSTALLER_DIR, 'winui', 'MainWindow.xaml'), 'utf8');
+  assert.ok(xamlSrc.includes('<MicaBackdrop Kind="Base"'), 'WinUI installer must preserve Mica Base backdrop');
 });

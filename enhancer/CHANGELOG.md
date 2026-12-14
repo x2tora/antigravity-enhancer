@@ -2,6 +2,21 @@
 
 All notable changes to **Antigravity Enhancer** are documented in this file.
 
+## [4.4.0] - 2026-12-14
+
+### Changed
+- **Antigravity 2.40.0 Support**: Verified and updated compatibility for Antigravity `2.40.0`.
+- **Installer Mica Retained / App WinUI Theme Removed**: Kept the native Windows 11 WinUI 3 Mica (`Base`) installer experience, while removing the in-app WinUI translucent window backdrop feature so Antigravity renders with its clean native surface.
+
+<details>
+<summary>한국어</summary>
+
+### 변경됨
+- **Antigravity 2.40.0 지원**: 최신 Antigravity `2.40.0` 클라이언트에 맞게 호환성 검증 및 업데이트를 완료했습니다.
+- **인스톨러 Mica 유지 · 앱 내 WinUI 테마 제거**: 설치 프로그램의 Windows 11 WinUI 3 Mica(`Base`) 디자인은 그대로 유지하고, Antigravity 앱 화면에 적용되던 WinUI 반투명 테마 기능을 제거해 깔끔한 기본 렌더링을 복원했습니다.
+
+</details>
+
 ## [4.3.0] - 2026-12-10
 
 ### Added

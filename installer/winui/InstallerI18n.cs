@@ -213,7 +213,7 @@ namespace AntigravityEnhancer
             AddAll(t, "Feature2",
                 "Real-time model quota HUD & 1-click updater", "실시간 모델 사용량 HUD · 원클릭 업데이트", "リアルタイム使用量 HUD・ワンクリック更新", "实时模型配额 HUD 与一键应用内更新", "即時模型配額 HUD 與一鍵應用程式內更新", "HUD de cuota en tiempo real y actualización rápida", "HUD de quota temps réel et mise à jour directe", "Echtzeit-Kontingent-HUD & 1-Klick-Update", "HUD квот в реальном времени и автообновление");
             AddAll(t, "Feature3",
-                "Windows 11 WinUI Mica / Acrylic window backdrop", "Windows 11 WinUI Mica · Acrylic 창 반투명 효과", "Windows 11 WinUI Mica・Acrylic 半透明ウィンドウ", "Windows 11 WinUI Mica / Acrylic 窗口半透明背景", "Windows 11 WinUI Mica / Acrylic 視窗半透明背景", "Fondo translúcido WinUI Mica / Acrylic", "Arrière-plan translucide WinUI Mica / Acrylic", "WinUI Mica / Acrylic Fenster-Hintergrund", "Полупрозрачный фон окна WinUI Mica / Acrylic");
+                "Lossless ASAR patching & 1-click original restore", "무손실 ASAR 패치 · 원클릭 원본 복구", "ロスレス ASAR パッチ・ワンクリック復元", "无损 ASAR 修补与一键还原官方原版", "無損 ASAR 修補與一鍵還原官方原版", "Parcheo ASAR sin pérdida y restauración en 1 clic", "Patch ASAR sans perte et restauration en 1 clic", "Verlustfreies ASAR-Patching & 1-Klick-Wiederherstellung", "Патч ASAR без потерь и откат в 1 клик");
 
             AddAll(t, "BtnReleaseNotes",
                 "Release Notes", "변경 사항", "変更履歴", "更新日志", "變更紀錄", "Novedades", "Nouveautés", "Änderungen", "Что нового");
@@ -298,7 +298,7 @@ namespace AntigravityEnhancer
             AddExt(t, "BackdropOff", "Desligado (Opaco)", "Tắt (Mờ đục)", "Disattivo (Opaco)", "Mati (Solid)", "Kapalı (Opak)", "Wył. (Nieprzezroczyste)");
             AddExt(t, "Feature1", "Localização instantânea em 15 idiomas", "Dịch tức thì 15 ngôn ngữ không cần khởi động lại", "Traduzione istantanea in 15 lingue", "Terjemahan instan 15 bahasa", "15 dilde anında çeviri", "Natychmiastowe tłumaczenie na 15 języków");
             AddExt(t, "Feature2", "HUD de cota em tempo real e atualização em 1 clique", "HUD hạn mức thời gian thực & cập nhật 1 chạm", "HUD quota in tempo reale e aggiornamento rapido", "HUD kuota waktu nyata & pembaruan 1 klik", "Anlık kota HUD ve tek tıkla güncelleme", "HUD limitów na żywo i aktualizacja 1 kliknięciem");
-            AddExt(t, "Feature3", "Fundo translúcido WinUI Mica / Acrylic", "Nền trong suốt WinUI Mica / Acrylic", "Sfondo traslucido WinUI Mica / Acrylic", "Latar belakang transparan WinUI Mica / Acrylic", "WinUI Mica / Acrylic yarı saydam arka plan", "Półprzezroczyste tło WinUI Mica / Acrylic");
+            AddExt(t, "Feature3", "Patch ASAR sem perdas e restauração em 1 clique", "Vá ASAR không mất dữ liệu & khôi phục 1 chạm", "Patch ASAR lossless e ripristino in 1 clic", "Patch ASAR lossless & pemulihan 1 klik", "Kayıpsız ASAR yaması ve tek tıkla geri yükleme", "Bezstratne łatanie ASAR i przywracanie 1 kliknięciem");
             AddExt(t, "BtnReleaseNotes", "Notas da versão", "Ghi chú phát hành", "Note di rilascio", "Catatan rilis", "Sürüm notları", "Lista zmian");
             AddExt(t, "BtnClose", "Fechar", "Đóng", "Chiudi", "Tutup", "Kapat", "Zamknij");
             AddExt(t, "WhatsNewTitle", "Resumo das alterações", "Tóm tắt thay đổi", "Riepilogo novità", "Ringkasan perubahan", "Değişiklik özeti", "Podsumowanie zmian");

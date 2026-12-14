@@ -95,27 +95,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Features & WinUI Translucent Setting -->
+                <!-- Highlights -->
                 <StackPanel Grid.Row="2" Spacing="10">
-                    <!-- Backdrop Mode Card -->
-                    <Border Padding="14,10"
-                            CornerRadius="8"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE790;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <TextBlock x:Name="BackdropLabelText" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <ComboBox x:Name="BackdropComboBox" Grid.Column="1" MinWidth="172" SelectionChanged="BackdropComboBox_SelectionChanged" />
-                        </Grid>
-                    </Border>
-
                     <!-- Highlights Card -->
                     <Border Padding="14,12"
                             CornerRadius="8"

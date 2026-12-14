@@ -134,7 +134,7 @@ namespace AntigravityEnhancer
             return new AntigravityDetectionResult();
         }
 
-        public static void Install(string appDir, string asarPath, string language, string windowBackdrop, Action<int, string> reportProgress, Func<string, string> tr)
+        public static void Install(string appDir, string asarPath, string language, Action<int, string> reportProgress, Func<string, string> tr)
         {
             string enhancerDir = GetEnhancerDir();
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -157,7 +157,7 @@ namespace AntigravityEnhancer
                 ExtractEmbeddedGzip("enhancer_" + mf + ".gz", Path.Combine(enhancerDir, mf), tr);
             }
 
-            UpdateUserPreferences(enhancerDir, language, windowBackdrop);
+            UpdateUserPreferences(enhancerDir, language);
 
             reportProgress(70, tr("ProgAsar"));
             AsarMicroPatcher.EnsureBootstrapped(asarPath, false);
@@ -246,7 +246,7 @@ namespace AntigravityEnhancer
             catch { return ""; }
         }
 
-        private static void UpdateUserPreferences(string enhancerDir, string language, string windowBackdrop)
+        private static void UpdateUserPreferences(string enhancerDir, string language)
         {
             try
             {
@@ -272,7 +272,7 @@ namespace AntigravityEnhancer
                 {
                     dict["language"] = language;
                 }
-                dict["windowBackdrop"] = string.IsNullOrEmpty(windowBackdrop) ? "mica" : windowBackdrop;
+                dict.Remove("windowBackdrop");
 
                 string json = JsonSerializer.Serialize(dict, new JsonSerializerOptions { WriteIndented = true });
                 File.WriteAllText(prefPath, json, new UTF8Encoding(false));
