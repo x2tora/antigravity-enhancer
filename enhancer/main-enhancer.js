@@ -542,7 +542,7 @@ function loadBootstrapPayload(forceRefresh = false, langId = null) {
 
       cachedBootstrapPayload = {
         disabled: false,
-        version: manifest.version || '4.3.0',
+        version: manifest.version || '4.4.1',
         repo: ENHANCER_REPO,
         code: rendererCode,
         gsapCode,
@@ -588,7 +588,7 @@ function getFullStatus() {
   } catch (_) {}
 
   return {
-    enhancerVersion: manifest.version || '4.0.7',
+    enhancerVersion: manifest.version || '4.4.1',
     appVersion: (el && el.app && el.app.getVersion) ? el.app.getVersion() : 'unknown',
     repo: ENHANCER_REPO,
     enhancerDir,
